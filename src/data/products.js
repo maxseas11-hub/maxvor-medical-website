@@ -422,9 +422,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Waterproof Elastic Kinesiology Tape",
-    "image": "/assets/images/gspmed/image7.png",
+    "image": "/assets/images/bandages-updated/kinesiology-muscle-tape-waterproof-elastic.png",
     "gallery": [
-      "/assets/images/gspmed/image7.png",
+      "/assets/images/bandages-updated/kinesiology-muscle-tape-waterproof-elastic.png",
       "/assets/images/cat-bandages-matrix.png",
       "/assets/images/cat-bandages-square.png"
     ],
@@ -456,9 +456,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Medical Self-Adherent Cohesive Elastic Bandage",
-    "image": "/assets/images/gspmed/image1.png",
+    "image": "/assets/images/bandages-updated/medical-cohesive-elastic-bandage-self-adherent.png",
     "gallery": [
-      "/assets/images/gspmed/image1.png",
+      "/assets/images/bandages-updated/medical-cohesive-elastic-bandage-self-adherent.png",
       "/assets/images/gspmed/image2.png",
       "/assets/images/gspmed/image3.png",
       "/assets/images/gspmed/image6.png"
@@ -496,9 +496,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Elastic Medical Infusion & Transfusion Bandage",
-    "image": "/assets/images/gspmed/image4.png",
+    "image": "/assets/images/bandages-updated/elastic-medical-transfusion-bandage-infusion-tape.png",
     "gallery": [
-      "/assets/images/gspmed/image4.png",
+      "/assets/images/bandages-updated/elastic-medical-transfusion-bandage-infusion-tape.png",
       "/assets/images/gspmed/image5.png",
       "/assets/images/gspmed/image1.png"
     ],
@@ -532,9 +532,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Rigid Breathable Medical Strapping Tape",
-    "image": "/assets/images/gspmed/image8.png",
+    "image": "/assets/images/bandages-updated/rigid-breathable-medical-strapping-tape.png",
     "gallery": [
-      "/assets/images/gspmed/image8.png",
+      "/assets/images/bandages-updated/rigid-breathable-medical-strapping-tape.png",
       "/assets/images/gspmed/image7.png",
       "/assets/images/cat-bandages-matrix.png"
     ],
@@ -568,9 +568,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Medical PU Foam Underwrap (Sports Pre-Wrap)",
-    "image": "/assets/images/gspmed/image9.png",
+    "image": "/assets/images/bandages-updated/medical-pu-foam-underwrap-sports-pre-wrap.png",
     "gallery": [
-      "/assets/images/gspmed/image9.png",
+      "/assets/images/bandages-updated/medical-pu-foam-underwrap-sports-pre-wrap.png",
       "/assets/images/gspmed/image8.png",
       "/assets/images/gspmed/image7.png"
     ],
@@ -603,9 +603,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Light Elastic Adhesive Cotton Bandage (EAB)",
-    "image": "/assets/images/gspmed/image10.png",
+    "image": "/assets/images/bandages-updated/light-elastic-adhesive-cotton-bandage.png",
     "gallery": [
-      "/assets/images/gspmed/image10.png",
+      "/assets/images/bandages-updated/light-elastic-adhesive-cotton-bandage.png",
       "/assets/images/gspmed/image11.png",
       "/assets/images/gspmed/image1.png"
     ],
@@ -638,9 +638,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Heavy-Duty Elastic Cotton Compression Bandage",
-    "image": "/assets/images/gspmed/image11.png",
+    "image": "/assets/images/bandages-updated/heavy-duty-elastic-cotton-compression-bandage.png",
     "gallery": [
-      "/assets/images/gspmed/image11.png",
+      "/assets/images/bandages-updated/heavy-duty-elastic-cotton-compression-bandage.png",
       "/assets/images/gspmed/image10.png",
       "/assets/images/cat-bandages-square.png"
     ],
@@ -673,9 +673,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Instant Cold Compression Therapy Bandage",
-    "image": "/assets/images/gspmed/image12.png",
+    "image": "/assets/images/bandages-updated/instant-cold-compression-therapy-bandage.png",
     "gallery": [
-      "/assets/images/gspmed/image12.png",
+      "/assets/images/bandages-updated/instant-cold-compression-therapy-bandage.png",
       "/assets/images/gspmed/image13.png",
       "/assets/images/gspmed/image14.png"
     ],
@@ -710,9 +710,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Self-Adherent Cohesive Cold Compression Bandage",
-    "image": "/assets/images/gspmed/image13.png",
+    "image": "/assets/images/bandages-updated/self-adherent-cohesive-cold-compression-bandage.png",
     "gallery": [
-      "/assets/images/gspmed/image13.png",
+      "/assets/images/bandages-updated/self-adherent-cohesive-cold-compression-bandage.png",
       "/assets/images/gspmed/image12.png",
       "/assets/images/gspmed/image15.png"
     ],
@@ -745,9 +745,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Instant Ice Cold Spray (400ml)",
-    "image": "/assets/images/gspmed/image14.png",
+    "image": "/assets/images/bandages-updated/instant-ice-cold-spray-for-sports-injury.png",
     "gallery": [
-      "/assets/images/gspmed/image14.png",
+      "/assets/images/bandages-updated/instant-ice-cold-spray-for-sports-injury.png",
       "/assets/images/gspmed/image15.png",
       "/assets/images/gspmed/image12.png"
     ],
@@ -779,9 +779,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Disposable Instant Cold Ice Pack",
-    "image": "/assets/images/gspmed/image15.png",
+    "image": "/assets/images/bandages-updated/disposable-instant-cold-ice-pack.png",
     "gallery": [
-      "/assets/images/gspmed/image15.png",
+      "/assets/images/bandages-updated/disposable-instant-cold-ice-pack.png",
       "/assets/images/gspmed/image16.png",
       "/assets/images/gspmed/image14.png"
     ],
@@ -814,9 +814,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Medical Liquid Wound Dressing (Liquid Bandage)",
-    "image": "/assets/images/gspmed/image17.png",
+    "image": "/assets/images/bandages-updated/medical-liquid-wound-dressing-bandage.png",
     "gallery": [
-      "/assets/images/gspmed/image17.png",
+      "/assets/images/bandages-updated/medical-liquid-wound-dressing-bandage.png",
       "/assets/images/gspmed/image1.png",
       "/assets/images/cat-bandages-matrix.png"
     ],
@@ -850,9 +850,9 @@ export const FEATURED_PRODUCTS = [
     "categoryName": "Medical Bandages, Tapes & Cold Therapy Consumables",
     "brand": "",
     "name": "Reusable Hot & Cold Therapy Ice Bag",
-    "image": "/assets/images/gspmed/image16.png",
+    "image": "/assets/images/bandages-updated/reusable-hot-and-cold-therapy-ice-bag.png",
     "gallery": [
-      "/assets/images/gspmed/image16.png",
+      "/assets/images/bandages-updated/reusable-hot-and-cold-therapy-ice-bag.png",
       "/assets/images/gspmed/image15.png",
       "/assets/images/gspmed/image12.png"
     ],
