@@ -34,15 +34,9 @@ export function usePageSeo({
 
     // 1. If Product Data is provided
     if (productData) {
-      if (lang === 'fr') {
-        finalTitle = productData.seoTitleFr || productData.seoTitle || (productData.name ? `${productData.name} | MAXVOR` : '');
-        finalDesc = productData.seoDescriptionFr || productData.seoDescription || productData.shortDesc || productData.description || '';
-        finalKeywords = productData.seoKeywordsFr || productData.seoKeywords || '';
-      } else {
-        finalTitle = productData.seoTitleEn || productData.seoTitle || (productData.name ? `${productData.name} | MAXVOR` : '');
-        finalDesc = productData.seoDescriptionEn || productData.seoDescription || productData.shortDesc || productData.description || '';
-        finalKeywords = productData.seoKeywordsEn || productData.seoKeywords || '';
-      }
+      finalTitle = productData.seoTitleEn || productData.seoTitle || (productData.name ? `${productData.name} | MAXVOR` : '');
+      finalDesc = productData.seoDescriptionEn || productData.seoDescription || productData.shortDesc || productData.description || '';
+      finalKeywords = productData.seoKeywordsEn || productData.seoKeywords || '';
       finalCanonical = `${baseUrl}/products/${productData.slug || productData.id}`;
       finalImage = productData.image || finalImage;
     }
@@ -57,28 +51,16 @@ export function usePageSeo({
     // 3. If Page Key is provided (e.g. 'home', 'products', 'certifications', 'about', 'contact', 'blog')
     else if (pageKey && pagesSeo[pageKey]) {
       const p = pagesSeo[pageKey];
-      if (lang === 'fr') {
-        finalTitle = p.titleFr || p.titleEn || globalSeo.siteTitleFr || globalSeo.siteTitleEn || 'MAXVOR';
-        finalDesc = p.descFr || p.descEn || globalSeo.metaDescFr || globalSeo.metaDescEn || '';
-        finalKeywords = p.keywordsFr || p.keywordsEn || globalSeo.metaKeywordsFr || globalSeo.metaKeywordsEn || '';
-      } else {
-        finalTitle = p.titleEn || globalSeo.siteTitleEn || 'MAXVOR';
-        finalDesc = p.descEn || globalSeo.metaDescEn || '';
-        finalKeywords = p.keywordsEn || globalSeo.metaKeywordsEn || '';
-      }
+      finalTitle = p.titleEn || globalSeo.siteTitleEn || 'MAXVOR';
+      finalDesc = p.descEn || globalSeo.metaDescEn || '';
+      finalKeywords = p.keywordsEn || globalSeo.metaKeywordsEn || '';
       finalCanonical = `${baseUrl}${pageKey === 'home' ? '' : '/' + pageKey}`;
     }
     // 4. Fallback to Global Defaults
     else {
-      if (lang === 'fr') {
-        finalTitle = globalSeo.siteTitleFr || globalSeo.siteTitleEn || 'MAXVOR';
-        finalDesc = globalSeo.metaDescFr || globalSeo.metaDescEn || '';
-        finalKeywords = globalSeo.metaKeywordsFr || globalSeo.metaKeywordsEn || '';
-      } else {
-        finalTitle = globalSeo.siteTitleEn || 'MAXVOR';
-        finalDesc = globalSeo.metaDescEn || '';
-        finalKeywords = globalSeo.metaKeywordsEn || '';
-      }
+      finalTitle = globalSeo.siteTitleEn || 'MAXVOR';
+      finalDesc = globalSeo.metaDescEn || '';
+      finalKeywords = globalSeo.metaKeywordsEn || '';
       finalCanonical = baseUrl;
     }
 

@@ -4,6 +4,25 @@ All notable changes, product uploads, architectural refactorings, and SEO milest
 
 ---
 
+## [v2.6.0] - 2026-11-30
+### 🇬🇧 English-Only Public Site Transition
+- Removed the public language switcher and retired French frontend data modules while preserving the English product/article catalogs and all existing IDs and Slugs.
+- Forced the public language context to English and clears the legacy `maxvor_lang` browser preference so old French selections cannot reopen.
+- Preserved language-neutral product and article detail routes and English canonical URL generation; removed the sitemap `xhtml` namespace used for language alternates.
+- Updated site-data loading and saving to strip retired French catalog fields without overwriting English content or unrelated admin data.
+- Restored the existing Inter font loading reference; no unrelated visual or product-image changes are included in this language transition.
+
+---
+
+## [v2.6.1] - 2026-12-01
+### 🖼️ Admin Gallery Authority Fix
+- Existing products now treat the saved admin `image` and `gallery` as the authoritative image set; source-code galleries are no longer appended during synchronization.
+- Newly added products without an admin record still initialize from the source catalog gallery.
+- This preserves manually removed images across future builds and deployments without changing product IDs, Slugs, detail routes, or query behavior.
+- Existing server gallery records still require a one-time Admin cleanup for images that were previously saved; no physical files in `assets/uploads/` are removed by this change.
+
+---
+
 ## [v2.5.0] - 2026-11-24
 ### 🔄 Full 73 Products Sync, Bidirectional Persistence & Admin Version Logging
 - **73 Woke Endoscopy & Consumables Catalog**: Uploaded all 33 Woke Medical endoscopy products (33 Endoscopy + 27 Ultrasound + 13 Bandage = 73 Total Products), strictly adhering to Excel titles with zero model numbers displayed on the frontend.

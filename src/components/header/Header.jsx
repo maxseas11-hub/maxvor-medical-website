@@ -15,7 +15,6 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import LanguageSwitcher from '../common/LanguageSwitcher';
 
 export default function Header({ onOpenRfq }) {
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
@@ -111,9 +110,6 @@ export default function Header({ onOpenRfq }) {
       <div className="bg-canvas-alt text-slate-700 text-[11px] sm:text-xs py-2 px-4 border-b border-border-soft">
         <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 flex items-center justify-end">
           <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-slate-600">
-            {/* Topbar Language Switcher */}
-            <LanguageSwitcher variant="topbar" />
-
             <span className="hidden sm:inline text-slate-300">|</span>
 
             <a 
@@ -318,8 +314,6 @@ export default function Header({ onOpenRfq }) {
 
           {/* Header Action Buttons & Language Switcher */}
           <div className="hidden sm:flex items-center gap-2.5 xl:gap-3 shrink-0">
-            <LanguageSwitcher />
-
             <button
               onClick={() => onOpenRfq()}
               className="px-3.5 xl:px-4 py-2 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors shadow-sm shrink-0"
@@ -331,8 +325,6 @@ export default function Header({ onOpenRfq }) {
 
           {/* Mobile Hamburger Toggle */}
           <div className="lg:hidden flex items-center gap-2">
-            <LanguageSwitcher />
-            
             <button
               onClick={() => onOpenRfq()}
               className="sm:hidden px-3 py-1.5 rounded-lg bg-secondary text-white text-xs font-bold"

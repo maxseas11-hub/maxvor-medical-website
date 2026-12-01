@@ -1,15 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { en } from './locales/en';
-import { fr } from './locales/fr';
 import { getSiteData, fetchServerSiteData } from '../data/siteStore';
 import { FEATURED_PRODUCTS } from '../data/products';
-import { FEATURED_PRODUCTS_FR } from '../data/productsFr';
 import { BLOG_ARTICLES } from '../data/articles';
-import { BLOG_ARTICLES_FR } from '../data/articlesFr';
 
 const translations = {
-  en,
-  fr
+  en
 };
 
 const LanguageContext = createContext();
@@ -17,29 +13,18 @@ const LanguageContext = createContext();
 export function LanguageProvider({ children }) {
   const [siteData, setSiteData] = useState(() => getSiteData());
 
-  const [lang, setLangState] = useState(() => {
-    try {
-      const saved = localStorage.getItem('maxvor_lang');
-      if (saved === 'fr' || saved === 'en') return saved;
-      // Auto-detect browser language if French
-      const navLang = navigator.language || navigator.userLanguage || '';
-      if (navLang.toLowerCase().startsWith('fr')) return 'fr';
-      return 'en';
-    } catch {
-      return 'en';
-    }
-  });
+  // English is the only public language. Clear the legacy French preference so
+  // existing browsers cannot reopen the retired French site state.
+  const [lang] = useState('en');
 
-  const setLang = (newLang) => {
-    if (newLang !== 'en' && newLang !== 'fr') return;
-    setLangState(newLang);
+  useEffect(() => {
     try {
-      localStorage.setItem('maxvor_lang', newLang);
-      document.documentElement.lang = newLang;
+      localStorage.removeItem('maxvor_lang');
+      document.documentElement.lang = 'en';
     } catch {
       // ignore localstorage errors
     }
-  };
+  }, []);
 
   useEffect(() => {
     try {
@@ -80,20 +65,20 @@ export function LanguageProvider({ children }) {
     return fallback || key;
   };
 
-  const categories = lang === 'fr' ? (siteData.categoriesFr || []) : (siteData.categoriesEn || []);
-  const products = (lang === 'fr' ? (siteData.productsFr || []) : (siteData.productsEn || [])).filter(p => p.isActive !== false);
-  const articles = (lang === 'fr' ? (siteData.articlesFr || []) : (siteData.articlesEn || [])).filter(a => a.isPublished !== false);
+  const categories = siteData.categoriesEn || [];
+  const products = (siteData.productsEn || []).filter(p => p.isActive !== false);
+  const articles = (siteData.articlesEn || []).filter(a => a.isPublished !== false);
   const navigation = siteData.navigation || [];
   const pageContent = siteData.pageContent || {};
   const seo = siteData.seo || {};
 
   const keywordTags = [
-    { id: '1', label: lang === 'fr' ? 'Sonde Échographie Android' : 'Handheld Ultrasound Android' },
-    { id: '2', label: lang === 'fr' ? 'Bande Cohésive Sans Latex' : 'Latex Free Cohesive Bandage' },
-    { id: '3', label: lang === 'fr' ? 'Procédure Échographie POCUS' : 'POCUS Clinical SOP' },
-    { id: '4', label: lang === 'fr' ? 'Certificat ISO 13485' : 'ISO 13485 Medical Device' },
-    { id: '5', label: lang === 'fr' ? 'Cryothérapie Sportive' : 'Cryotherapy Cold Compression' },
-    { id: '6', label: lang === 'fr' ? 'Doppler Couleur USB-C' : 'Color Doppler USB-C Probe' },
+    { id: '1', label: 'Handheld Ultrasound Android' },
+    { id: '2', label: 'Latex Free Cohesive Bandage' },
+    { id: '3', label: 'POCUS Clinical SOP' },
+    { id: '4', label: 'ISO 13485 Medical Device' },
+    { id: '5', label: 'Cryotherapy Cold Compression' },
+    { id: '6', label: 'Color Doppler USB-C Probe' },
   ];
 
   const getProductById = (id) => {
@@ -101,9 +86,7 @@ export function LanguageProvider({ children }) {
     const cleanId = String(id).toLowerCase().trim().replace(/^\/products\//, '').replace(/\/$/, '');
     const allProds = [
       ...(siteData.productsEn || []),
-      ...(siteData.productsFr || []),
-      ...FEATURED_PRODUCTS,
-      ...FEATURED_PRODUCTS_FR
+      ...FEATURED_PRODUCTS
     ];
 
     return allProds.find(p => 
@@ -121,10 +104,8 @@ export function LanguageProvider({ children }) {
 
   const getCategoryById = (id) => {
     const allCatsEn = siteData.categoriesEn || [];
-    const allCatsFr = siteData.categoriesFr || [];
     return categories.find(c => c.id === id) || 
-           allCatsEn.find(c => c.id === id) || 
-           allCatsFr.find(c => c.id === id);
+           allCatsEn.find(c => c.id === id);
   };
 
   const getArticleById = (id) => {
@@ -132,9 +113,7 @@ export function LanguageProvider({ children }) {
     const cleanId = String(id).toLowerCase().trim().replace(/^\/blog\//, '').replace(/\/$/, '');
     const allArts = [
       ...(siteData.articlesEn || []),
-      ...(siteData.articlesFr || []),
-      ...BLOG_ARTICLES,
-      ...BLOG_ARTICLES_FR
+      ...BLOG_ARTICLES
     ];
 
     return allArts.find(a => 
@@ -152,7 +131,6 @@ export function LanguageProvider({ children }) {
   return (
     <LanguageContext.Provider value={{
       lang,
-      setLang,
       t,
       categories,
       products,

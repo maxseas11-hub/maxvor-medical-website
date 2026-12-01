@@ -99,13 +99,12 @@
 当新的 AI 接手本项目时，请按照以下标准工作流执行任务：
 
 1. **启动与本地预览**:
-   - 运行 `node preview-server.cjs` 启动本地静态预览与 API 持久化服务（端口 `5188`，访问 `http://localhost:5188/`）。
+   - 运行 `node preview-server.cjs` 启动本地静态预览与 API 持久化服务（端口 `5188`，访问 `http://localhost:5188/`）。如提示 `EADDRINUSE`，说明端口已有预览进程，不要重复启动。
 2. **新增或修改产品数据**:
-   - 英文数据：编辑 `src/data/products.js`；
-   - 法文数据：编辑 `src/data/productsFr.js`；
-   - 产品图片：将白底图放置于 `public/assets/images/` 对应子目录（如 `endoscopy/` 或 `gspmed/`），并配置多图 `gallery` 数组。
+   - 当前公开站点仅使用英语数据：编辑 `src/data/products.js`；
+   - 产品图片：将白底图放置于 `public/assets/images/` 对应子目录（如 `endoscopy/` 或 `gspmed/`），并配置多图 `gallery` 数组；后台手动图片仍以服务器 `assets/uploads/` 为准。
 3. **新增或修改博客/临床文章**:
-   - 编辑 `src/data/articles.js` (EN) 与 `src/data/articlesFr.js` (FR)。
+   - 当前公开站点仅使用英语数据：编辑 `src/data/articles.js`。
 4. **编译与打包**:
    - 执行 `npm run build` 生成生产编译产物（输出至 `dist/`）；
    - 执行打包脚本生成 `maxvor-medical-website-dist.zip` 交付给用户。

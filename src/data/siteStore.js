@@ -1,14 +1,9 @@
 // Comprehensive Dynamic Site Store for MAXVOR CMS
-// Supports Reactive Editing, Multilingual Products, Categories, Navigation, Page Content, and SEO Sitemaps
+// Supports Reactive Editing, English Products, Categories, Navigation, Page Content, and SEO Sitemaps
 
 import { FEATURED_PRODUCTS } from './products';
-import { FEATURED_PRODUCTS_FR } from './productsFr';
 import { CATEGORIES } from './categories';
-import { CATEGORIES_FR } from './categoriesFr';
-import { BLOG_ARTICLES, SEO_KEYWORD_TAGS } from './articles';
-import { BLOG_ARTICLES_FR, SEO_KEYWORD_TAGS_FR } from './articlesFr';
-import { en } from '../i18n/locales/en';
-import { fr } from '../i18n/locales/fr';
+import { BLOG_ARTICLES } from './articles';
 
 const STORAGE_KEY = 'maxvor_cms_site_data_v11';
 
@@ -335,26 +330,28 @@ function mergeProductsWithCode(storedList, codeList) {
     const matchedStored = (key && storedMap.get(key)) || (modelKey && storedMap.get(modelKey)) || (nameKey && storedMap.get(nameKey));
 
     if (matchedStored) {
-      // Prioritize user-modified gallery and images
-      const userGallery = Array.isArray(matchedStored.gallery) && matchedStored.gallery.length > 0 ? matchedStored.gallery : [];
-      const codeGallery = Array.isArray(codeItem.gallery) && codeItem.gallery.length > 0 ? codeItem.gallery : (codeItem.image ? [codeItem.image] : []);
-      
-      // Combine user gallery and code gallery, keeping user-added images at the front
-      const mergedGallery = Array.from(new Set([...userGallery, ...codeGallery]));
+      // Existing CMS records are authoritative for images. Do not append the
+      // code gallery: an image removed in Admin must stay removed after deploy.
+      const hasStoredGallery = Object.prototype.hasOwnProperty.call(matchedStored, 'gallery');
+      const storedGallery = Array.isArray(matchedStored.gallery) ? matchedStored.gallery : [];
 
       let finalImg = matchedStored.image;
       if (!finalImg || finalImg.includes('placeholder')) {
-        finalImg = codeItem.image || mergedGallery[0];
+        finalImg = codeItem.image || storedGallery[0];
       }
       if (finalImg && !finalImg.startsWith('/') && !finalImg.startsWith('http') && !finalImg.startsWith('data:')) {
         finalImg = '/' + finalImg;
       }
 
+      const finalGallery = hasStoredGallery
+        ? storedGallery
+        : (finalImg ? [finalImg] : []);
+
       result.push({
         ...codeItem,
         ...matchedStored,
         image: finalImg,
-        gallery: mergedGallery.length > 0 ? mergedGallery : [finalImg || '/assets/images/placeholder.svg'],
+        gallery: finalGallery.length > 0 ? finalGallery : [finalImg || '/assets/images/placeholder.svg'],
         name: matchedStored.name || codeItem.name,
         detailedSpecs: matchedStored.detailedSpecs || codeItem.detailedSpecs,
         keyFeatures: matchedStored.keyFeatures || codeItem.keyFeatures,
@@ -459,29 +456,25 @@ export function getSiteData() {
   try {
     const parsed = findStoredData();
     if (!parsed) {
-      const initial = {
+      const initial = stripLegacyFrenchData({
         productsEn: normalizeProducts(FEATURED_PRODUCTS),
-        productsFr: normalizeProducts(FEATURED_PRODUCTS_FR),
         categoriesEn: CATEGORIES,
-        categoriesFr: CATEGORIES_FR,
         articlesEn: normalizeArticles(BLOG_ARTICLES),
-        articlesFr: normalizeArticles(BLOG_ARTICLES_FR),
         navigation: normalizeNavigation(DEFAULT_NAVIGATION),
         seo: DEFAULT_SEO_SETTINGS,
         pageContent: DEFAULT_PAGE_CONTENT,
         lastUpdated: new Date().toISOString()
-      };
+      });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
       return initial;
     }
 
+    const englishStoredData = stripLegacyFrenchData(parsed);
     const merged = sanitizeB2B({
-      productsEn: mergeProductsWithCode(parsed.productsEn, FEATURED_PRODUCTS),
-      productsFr: mergeProductsWithCode(parsed.productsFr, FEATURED_PRODUCTS_FR),
+      ...englishStoredData,
+      productsEn: mergeProductsWithCode(englishStoredData.productsEn, FEATURED_PRODUCTS),
       categoriesEn: mergeCategoriesWithCode(parsed.categoriesEn, CATEGORIES),
-      categoriesFr: mergeCategoriesWithCode(parsed.categoriesFr, CATEGORIES_FR),
       articlesEn: mergeArticlesWithCode(parsed.articlesEn, BLOG_ARTICLES),
-      articlesFr: mergeArticlesWithCode(parsed.articlesFr, BLOG_ARTICLES_FR),
       navigation: normalizeNavigation(parsed.navigation || DEFAULT_NAVIGATION),
       seo: parsed.seo || DEFAULT_SEO_SETTINGS,
       pageContent: parsed.pageContent || DEFAULT_PAGE_CONTENT,
@@ -495,11 +488,8 @@ export function getSiteData() {
     console.error('Failed to load site data', e);
     return {
       productsEn: normalizeProducts(FEATURED_PRODUCTS),
-      productsFr: normalizeProducts(FEATURED_PRODUCTS_FR),
       categoriesEn: CATEGORIES,
-      categoriesFr: CATEGORIES_FR,
       articlesEn: normalizeArticles(BLOG_ARTICLES),
-      articlesFr: normalizeArticles(BLOG_ARTICLES_FR),
       navigation: normalizeNavigation(DEFAULT_NAVIGATION),
       seo: DEFAULT_SEO_SETTINGS,
       pageContent: DEFAULT_PAGE_CONTENT,
@@ -508,10 +498,24 @@ export function getSiteData() {
   }
 }
 
+function stripLegacyFrenchData(data) {
+  if (Array.isArray(data)) return data.map(item => stripLegacyFrenchData(item));
+  if (!data || typeof data !== 'object') return data;
+
+  const result = {};
+  Object.entries(data).forEach(([key, value]) => {
+    // Remove retired French catalog/locale fields while preserving all English
+    // content and unrelated admin/business data.
+    if (key === 'productsFr' || key === 'categoriesFr' || key === 'articlesFr' || key.endsWith('Fr')) return;
+    result[key] = stripLegacyFrenchData(value);
+  });
+  return result;
+}
+
 export function saveSiteData(data) {
   try {
     const updated = {
-      ...data,
+      ...stripLegacyFrenchData(data),
       lastUpdated: new Date().toISOString()
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -546,14 +550,12 @@ export async function fetchServerSiteData() {
     if (res.ok) {
       const serverData = await res.json();
       if (serverData && typeof serverData === 'object') {
+        const serverDataEnglish = stripLegacyFrenchData(serverData);
         const mergedServerData = sanitizeB2B({
-          ...serverData,
-          productsEn: mergeProductsWithCode(serverData.productsEn, FEATURED_PRODUCTS),
-          productsFr: mergeProductsWithCode(serverData.productsFr, FEATURED_PRODUCTS_FR),
+          ...serverDataEnglish,
+          productsEn: mergeProductsWithCode(serverDataEnglish.productsEn, FEATURED_PRODUCTS),
           categoriesEn: mergeCategoriesWithCode(serverData.categoriesEn, CATEGORIES),
-          categoriesFr: mergeCategoriesWithCode(serverData.categoriesFr, CATEGORIES_FR),
           articlesEn: mergeArticlesWithCode(serverData.articlesEn, BLOG_ARTICLES),
-          articlesFr: mergeArticlesWithCode(serverData.articlesFr, BLOG_ARTICLES_FR),
           navigation: normalizeNavigation(serverData.navigation || DEFAULT_NAVIGATION),
           seo: serverData.seo || DEFAULT_SEO_SETTINGS,
           pageContent: serverData.pageContent || DEFAULT_PAGE_CONTENT,
@@ -629,11 +631,8 @@ export async function uploadMultipleImagesToServer(files) {
 export function resetSiteDataToDefault() {
   const defaultData = {
     productsEn: FEATURED_PRODUCTS,
-    productsFr: FEATURED_PRODUCTS_FR,
     categoriesEn: CATEGORIES,
-    categoriesFr: CATEGORIES_FR,
     articlesEn: BLOG_ARTICLES,
-    articlesFr: BLOG_ARTICLES_FR,
     navigation: DEFAULT_NAVIGATION,
     seo: DEFAULT_SEO_SETTINGS,
     pageContent: DEFAULT_PAGE_CONTENT,
