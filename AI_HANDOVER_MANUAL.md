@@ -105,24 +105,10 @@
    - 产品图片：将白底图放置于 `public/assets/images/` 对应子目录（如 `endoscopy/` 或 `gspmed/`），并配置多图 `gallery` 数组；后台手动图片仍以服务器 `assets/uploads/` 为准。
 3. **新增或修改博客/临床文章**:
    - 当前公开站点仅使用英语数据：编辑 `src/data/articles.js`。
-4. **编译与打包**:
-   - 执行 `npm run build` 生成生产编译产物（输出至 `dist/`）；
-   - 执行打包脚本生成 `maxvor-medical-website-dist.zip` 交付给用户。
-5. **服务器部署命令规范 (PowerShell 直拷)**:
-   - 指引用户在服务器 PowerShell 中执行标准直拷与 IIS 刷新指令：
-   ```powershell
-   $zip = "C:\Users\Administrator\Desktop\maxvor-medical-website-dist.zip"
-   $target = "D:\wwwroot\maxvor"
-   $temp = "C:\Users\Administrator\Desktop\maxvor_temp_extract"
-   if (Test-Path $temp) { Remove-Item -Path $temp -Recurse -Force }
-   Expand-Archive -Path $zip -DestinationPath $temp -Force
-   Copy-Item -Path "$temp\index.html" -Destination "$target\index.html" -Force
-   Copy-Item -Path "$temp\web.config" -Destination "$target\web.config" -Force
-   Copy-Item -Path "$temp\robots.txt", "$temp\sitemap.xml", "$temp\favicon.svg" -Destination $target -Force
-   Copy-Item -Path "$temp\assets\*" -Destination "$target\assets\" -Recurse -Force
-   (Get-Item "$target\web.config").LastWriteTime = Get-Date
-   Remove-Item -Path $temp -Recurse -Force
-   ```
+4. **编译与打包**
+   - 执行 `npm run build` 生成 `dist/`，再执行 `node package_dist.cjs <输出ZIP路径>` 生成 IIS 静态发布包。
+5. **服务器部署**
+   - 按照[八语言维护指南](docs/EIGHT-LANGUAGE-GUIDE.zh-CN.md)使用 `deploy_maxvor_safe.ps1 -StaticOnly`。发布包须包含 `_localized/`，以便 IIS 在直接访问语言网址时返回对应的页面入口。
 6. **站点地图同步**:
    - 如增删页面或产品，同步更新 `public/sitemap.xml` 并运行 XML 语法校验。
 

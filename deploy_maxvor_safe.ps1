@@ -6,7 +6,8 @@
 [CmdletBinding()]
 param (
     [string]$TargetDir = "D:\wwwroot\maxvor",
-    [string]$ZipFile = ""
+    [string]$ZipFile = "",
+    [switch]$StaticOnly
 )
 
 Write-Host "==============================================================================" -ForegroundColor Cyan
@@ -63,7 +64,7 @@ $appDataDir = Join-Path $TargetDir "App_Data"
 $uploadsDir = Join-Path $TargetDir "assets\uploads"
 $backupDir  = Join-Path $TargetDir "App_Data\snapshots"
 
-if (Test-Path $appDataDir) {
+if (!$StaticOnly -and (Test-Path -LiteralPath $appDataDir)) {
     if (!(Test-Path $backupDir)) {
         New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
     }
@@ -109,22 +110,68 @@ if (Test-Path $appDataDir) {
 }
 
 # 4. Create isolated sandbox extraction directory
-$tempExtractDir = Join-Path $env:TEMP ("maxvor_deploy_" + [Guid]::NewGuid().ToString().Substring(0,8))
+$tempRoot = (Resolve-Path -LiteralPath $env:TEMP).ProviderPath
+$tempExtractDir = Join-Path $tempRoot ("maxvor_deploy_" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempExtractDir -Force | Out-Null
+
+function Remove-ReleaseStaging {
+    $resolvedTemp = (Resolve-Path -LiteralPath $tempExtractDir -ErrorAction SilentlyContinue).ProviderPath
+    if ($resolvedTemp -and (Split-Path -Parent $resolvedTemp) -eq $tempRoot -and (Split-Path -Leaf $resolvedTemp) -match '^maxvor_deploy_[a-f0-9]{32}$') {
+        Remove-Item -LiteralPath $resolvedTemp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
 
 Write-Host "[1/4] Extracting package into temporary sandbox..." -ForegroundColor Yellow
 try {
-    Expand-Archive -Path $ZipFile -DestinationPath $tempExtractDir -Force
+    Expand-Archive -LiteralPath $ZipFile -DestinationPath $tempExtractDir -Force -ErrorAction Stop
 } catch {
     Write-Host "[ERROR] Failed to extract archive: $_" -ForegroundColor Red
-    Remove-Item -Path $tempExtractDir -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-ReleaseStaging
     Exit 1
 }
 
 # 5. Safe file sync with whitelist protection
 Write-Host "[2/4] Deploying files with 100% database protection..." -ForegroundColor Yellow
 
-$sourceFiles = Get-ChildItem -Path $tempExtractDir -Recurse -File
+$sourceFiles = Get-ChildItem -LiteralPath $tempExtractDir -Recurse -File
+if ($StaticOnly) {
+    try {
+        foreach ($requiredFile in @('index.html', 'web.config', 'favicon.svg', 'robots.txt', 'sitemap.xml')) {
+            if (!(Test-Path -LiteralPath (Join-Path $tempExtractDir $requiredFile) -PathType Leaf)) {
+                throw "Missing release file: $requiredFile"
+            }
+        }
+        [xml]$releaseConfig = Get-Content -LiteralPath (Join-Path $tempExtractDir 'web.config') -Raw
+        if ($releaseConfig.SelectSingleNode('//rule[@name="Localized Pages"]')) {
+            foreach ($language in @('es', 'pt', 'ar', 'ru', 'de', 'ja', 'ko')) {
+                foreach ($route in @('', 'products', 'contact', 'about', 'faq', 'certifications', 'blog', '_fallback')) {
+                    $relativeHtml = Join-Path (Join-Path "_localized\$language" $route) 'index.html'
+                    if (!(Test-Path -LiteralPath (Join-Path $tempExtractDir $relativeHtml) -PathType Leaf)) {
+                        throw "Missing localized release file: $relativeHtml"
+                    }
+                }
+            }
+        }
+        $assetPattern = '^assets\\(?!uploads(?:\\|$)).+\.(?:avif|css|eot|gif|ico|jpe?g|js|mjs|mp4|otf|pdf|png|svg|ttf|webm|webp|woff2?)$'
+        $releaseRootPattern = '^(?:index\.html|web\.config|favicon\.svg|robots\.txt|sitemap\.xml)$'
+        $localizedPattern = '^_localized\\(?:es|pt|ar|ru|de|ja|ko)(?:\\[A-Za-z0-9_-]+){0,2}\\index\.html$'
+        foreach ($file in $sourceFiles) {
+            $relativePath = $file.FullName.Substring($tempExtractDir.Length).TrimStart('\', '/')
+            if ($relativePath -notmatch $assetPattern -and $relativePath -notmatch $releaseRootPattern -and $relativePath -notmatch $localizedPattern) {
+                throw "Unexpected file in a static release: $relativePath"
+            }
+        }
+        # Copy assets and localized HTML before activating the new IIS rules.
+        $publishOrder = @{ 'index.html' = 1; 'web.config' = 2; 'sitemap.xml' = 3 }
+        $sourceFiles = $sourceFiles | Sort-Object {
+            $publishOrder[$_.FullName.Substring($tempExtractDir.Length).TrimStart('\', '/')]
+        }
+    } catch {
+        Write-Error -ErrorAction Continue $_
+        Remove-ReleaseStaging
+        Exit 1
+    }
+}
 $deployedCount = 0
 $skippedCount = 0
 
@@ -141,12 +188,17 @@ foreach ($file in $sourceFiles) {
     }
 
     $destFolder = Split-Path $destPath -Parent
-    if (!(Test-Path $destFolder)) {
-        New-Item -ItemType Directory -Path $destFolder -Force | Out-Null
+    try {
+        if (!(Test-Path -LiteralPath $destFolder)) {
+            New-Item -ItemType Directory -Path $destFolder -Force -ErrorAction Stop | Out-Null
+        }
+        [System.IO.File]::Copy($file.FullName, $destPath, $true)
+        $deployedCount++
+    } catch {
+        Write-Error -ErrorAction Continue $_
+        Remove-ReleaseStaging
+        Exit 1
     }
-
-    [System.IO.File]::Copy($file.FullName, $destPath, $true)
-    $deployedCount++
 }
 
 # 6. Touch web.config to force IIS worker process to clear cache and reload index.html
@@ -157,10 +209,10 @@ if (Test-Path $webConfig) {
 
 # 7. Cleanup sandbox
 Write-Host "[3/4] Cleaning temporary sandbox..." -ForegroundColor Yellow
-Remove-Item -Path $tempExtractDir -Recurse -Force -ErrorAction SilentlyContinue
+Remove-ReleaseStaging
 
 # 7. Summary Report
-Write-Host "[4/4] Deployment verified successfully!" -ForegroundColor Green
+Write-Host "[4/4] Release files copied. Check the website over HTTP." -ForegroundColor Green
 Write-Host ""
 Write-Host "==============================================================================" -ForegroundColor Green
 Write-Host "              MAXVOR Website Deployed Successfully!                           " -ForegroundColor Green
