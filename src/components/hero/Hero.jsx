@@ -101,7 +101,7 @@ export default function Hero({ onOpenRfq }) {
                 className="px-5 sm:px-6 py-3.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-all"
               >
                 <FileText className="w-4 h-4" />
-                <span>{lang === 'fr' ? 'Demander un Devis Grossiste' : 'Request a Wholesale Quote'}</span>
+                <span>{lang === 'fr' ? 'Demander un devis' : 'Request a Quote'}</span>
               </button>
             </div>
 

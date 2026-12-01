@@ -118,6 +118,7 @@
    Expand-Archive -Path $zip -DestinationPath $temp -Force
    Copy-Item -Path "$temp\index.html" -Destination "$target\index.html" -Force
    Copy-Item -Path "$temp\web.config" -Destination "$target\web.config" -Force
+   Copy-Item -Path "$temp\robots.txt", "$temp\sitemap.xml" -Destination $target -Force
    Copy-Item -Path "$temp\assets\*" -Destination "$target\assets\" -Recurse -Force
    (Get-Item "$target\web.config").LastWriteTime = Get-Date
    Remove-Item -Path $temp -Recurse -Force

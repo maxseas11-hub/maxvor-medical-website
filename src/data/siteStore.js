@@ -94,9 +94,9 @@ export const DEFAULT_NAVIGATION = [
 
 export const DEFAULT_SEO_SETTINGS = {
   global: {
-    siteTitleEn: 'MAXVOR | Authorized Medical Equipment & Diagnostic Systems Hub',
+    siteTitleEn: 'MAXVOR | Medical Equipment & Diagnostic Systems',
     siteTitleFr: 'MAXVOR | Équipements Médicaux Autorisés & Systèmes de Diagnostic',
-    metaDescEn: 'Authorized export hub for handheld point-of-care ultrasound diagnostic probes, medical cohesive bandages, and emergency hospital consumables with ISO 13485 standards.',
+    metaDescEn: 'MAXVOR supplies point-of-care ultrasound probes, endoscopy equipment and clinical consumables to hospitals, clinics and medical distributors.',
     metaDescFr: 'Hub d’exportation autorisé pour sondes d’échographie portables de diagnostic, bandages cohésifs médicaux et consommables hospitaliers selon normes ISO 13485.',
     metaKeywordsEn: 'MAXVOR, point-of-care ultrasound, handheld ultrasound probe, convex probe, linear probe, cohesive elastic bandage, kinesiology tape, hospital medical supplies, medical diagnostic supplies',
     metaKeywordsFr: 'MAXVOR, échographe portable, sonde échographique portable, sonde convexe, sonde linéaire, bande cohésive, bande kinésiologie, consommables hospitaliers, appel d offres médical',
@@ -108,9 +108,9 @@ export const DEFAULT_SEO_SETTINGS = {
       name: 'Homepage (/)',
       titleEn: 'MAXVOR | Medical Equipment & Diagnostic Systems',
       titleFr: 'MAXVOR | Équipements Médicaux & Systèmes de Diagnostic',
-      descEn: 'Empowering overseas healthcare distributors, hospital tenders, and clinic networks with authentic point-of-care ultrasound and hospital consumables.',
+      descEn: 'MAXVOR supplies point-of-care ultrasound probes, endoscopy equipment and clinical consumables to hospitals, clinics and medical distributors.',
       descFr: 'Équipements médicaux de haute qualité, sondes d’échographie et consommables hospitaliers certifiés.',
-      keywordsEn: 'MAXVOR, medical equipment exporter, point of care ultrasound, hospital consumables wholesale, medical device supplier, ultrasound probe distributor',
+      keywordsEn: 'MAXVOR, medical equipment supplier, point-of-care ultrasound, endoscopy equipment, hospital consumables',
       keywordsFr: 'MAXVOR, exportateur équipement médical, échographie point of care, grossiste consommables hospitaliers, fournisseur matériel médical'
     },
     products: {
