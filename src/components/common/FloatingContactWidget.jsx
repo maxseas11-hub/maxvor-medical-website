@@ -59,7 +59,7 @@ export default function FloatingContactWidget({ onOpenRfq }) {
   return (
     <aside 
       aria-label="Quick Contact & Inquiries"
-      className="fixed right-3 sm:right-6 bottom-6 z-50 flex flex-col items-end select-none"
+      className="fixed end-3 sm:end-6 bottom-6 z-50 flex flex-col items-end select-none"
     >
       {/* Main Floating Action Hub */}
       <div className="relative flex flex-col items-end gap-2.5">
@@ -210,9 +210,9 @@ export default function FloatingContactWidget({ onOpenRfq }) {
                   </div>
                 )}
                 <button
-                  onClick={onOpenRfq}
+                  onClick={() => onOpenRfq()}
                   className="w-12 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-lg shadow-slate-900/30 hover:scale-105 transition-all duration-200 group-hover:ring-4 group-hover:ring-slate-300"
-                  aria-label="Open RFQ Form"
+                  aria-label={t('navRequestRfq')}
                 >
                   <FileText className="w-5 h-5 text-secondary" />
                 </button>

@@ -212,6 +212,7 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
                     <td className="py-4 px-4">
                       <span className="font-bold text-slate-900 block">{item.buyerName}</span>
                       <span className="text-muted block">{item.companyName}</span>
+                      {item.language && <span className="text-muted block">{item.language}</span>}
                       <span className="text-secondary font-mono text-[11px] block">{item.email}</span>
                     </td>
                     <td className="py-4 px-4 font-medium text-slate-700">

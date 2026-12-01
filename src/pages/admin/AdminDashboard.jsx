@@ -7,6 +7,7 @@ import {
   Layers,
   FileEdit,
   Globe2,
+  Languages,
   BookOpen, 
   Settings, 
   LogOut, 
@@ -28,6 +29,7 @@ import NavigationManagement from './NavigationManagement';
 import PageContentManagement from './PageContentManagement';
 import SeoManagement from './SeoManagement';
 import ArticleManagement from './ArticleManagement';
+import TranslationManagement from './TranslationManagement';
 import SystemSettings from './SystemSettings';
 import { checkAdminAuth, setAdminAuth, getStoredLeads } from '../../data/adminInitialData';
 import { getSiteData } from '../../data/siteStore';
@@ -77,6 +79,7 @@ export default function AdminDashboard() {
     { id: 'pages', label: 'Page Content & Media', icon: FileEdit, badge: null },
     { id: 'seo', label: 'SEO & Sitemaps', icon: Globe2, badge: null },
     { id: 'articles', label: 'SEO Knowledge Base', icon: BookOpen, badge: String(articlesCount) },
+    { id: 'translations', label: 'Languages & Translations', icon: Languages, badge: null },
     { id: 'settings', label: 'System Settings', icon: Settings, badge: null },
   ];
 
@@ -262,6 +265,10 @@ export default function AdminDashboard() {
 
           {activeTab === 'articles' && (
             <ArticleManagement />
+          )}
+
+          {activeTab === 'translations' && (
+            <TranslationManagement siteData={siteData} />
           )}
 
           {activeTab === 'settings' && (

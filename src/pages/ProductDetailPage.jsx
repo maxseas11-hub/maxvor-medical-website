@@ -27,7 +27,7 @@ export default function ProductDetailPage({ onOpenRfq, onQuickView }) {
   const product = getProductById(productId);
 
   // Dynamic SEO Meta Tag Injection
-  usePageSeo({ productData: product });
+  usePageSeo({ productData: product, notFound: !product });
 
   // Normalize image gallery: handle product.gallery, product.images, or fallback to [product.image]
   const productImages = React.useMemo(() => {
@@ -84,21 +84,22 @@ export default function ProductDetailPage({ onOpenRfq, onQuickView }) {
     : [];
 
   // Normalize full specs into [{ label, value }]
-  const specsList = React.useMemo(() => {
-    let list = [];
-    if (Array.isArray(product.specs)) {
-      list = product.specs;
-    } else if (product.detailedSpecs && typeof product.detailedSpecs === 'object') {
-      list = Object.entries(product.detailedSpecs).map(([label, value]) => ({ label, value }));
-    } else if (product.specs && typeof product.specs === 'object') {
-      list = Object.entries(product.specs).map(([label, value]) => ({ label, value }));
-    }
-    return list.filter(s => s && s.label && !/medical\s*device\s*class|classe\s*dispositif/i.test(s.label));
-  }, [product]);
+  const specs = product.detailedSpecs || product.specs || {};
+  const specsList = (Array.isArray(product.specs) ? product.specs
+    : Object.entries(specs).map(([label, value]) => ({ label, value })))
+    .filter(s => s && s.label && !/medical\s*device\s*class|classe\s*dispositif/i.test(s.label));
+
+  const sourceContent = product.contentLocale === 'en' ? { lang: 'en', dir: 'ltr' } : {};
 
   return (
     <div className="w-full bg-canvas min-h-screen py-10 md:py-16" data-component="product-detail-page">
       <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 space-y-12">
+        {product.contentLocale === 'en' && (
+          <p className="flex flex-wrap gap-3 text-sm text-slate-700">
+            {t('sourceNotice')}
+            <a href={`/products/${product.slug || product.id}`} className="font-bold underline">{t('openEnglish')}</a>
+          </p>
+        )}
         
         {/* Breadcrumb Navigation */}
         <div className="flex items-center flex-wrap gap-2 text-xs text-muted">
@@ -233,11 +234,11 @@ export default function ProductDetailPage({ onOpenRfq, onQuickView }) {
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+              <h1 {...sourceContent} className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
                 {product.name}
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p {...sourceContent} className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 {product.shortDesc || (lang === 'fr' ? 'Conforme aux systèmes de gestion de la qualité des dispositifs médicaux. Conçu pour une fiabilité clinique élevée et l’exportation directe.' : 'Manufactured in compliance with international medical device quality systems. Engineered for high performance, consistent clinical safety, and direct export supply.')}
               </p>
 

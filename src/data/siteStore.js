@@ -4,6 +4,8 @@
 import { FEATURED_PRODUCTS } from './products';
 import { CATEGORIES } from './categories';
 import { BLOG_ARTICLES } from './articles';
+import { addLocalizedSitemap } from '../i18n/sitemap';
+import published from '../i18n/published.json';
 
 const STORAGE_KEY = 'maxvor_cms_site_data_v11';
 
@@ -686,7 +688,9 @@ export function generateSitemapXml(siteData = null) {
   });
   xml += '</urlset>';
 
-  return xml;
+  return addLocalizedSitemap(xml, domain, {
+    products: data.productsEn || [], articles: data.articlesEn || [],
+  }, published);
 }
 
 // Generate dynamic robots.txt

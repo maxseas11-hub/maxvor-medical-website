@@ -27,7 +27,7 @@ export const en = {
   
   // Hero
   heroBadge: 'MAXVOR • Comprehensive Medical Consumables & Equipment Platform',
-  heroTitle: 'Direct Factory Supply of',
+  heroTitle: 'Your Trusted Partner in Medical Supplies',
   heroTitleHighlight: 'Medical Equipment',
   heroTitleEnd: '& Clinical Supplies',
   heroSubtitle: 'Connecting global buyers with reliable medical products, flexible sourcing solutions, and efficient supply support.',
@@ -172,5 +172,27 @@ export const en = {
   // Language Switcher
   language: 'Language',
   langEnglish: 'English',
-  langFrench: 'Français'
+  langFrench: 'Français',
+
+  // Additional shared interface copy
+  menu: 'Menu',
+  results: 'results',
+  formSuccessTitle: 'Inquiry received',
+  formError: 'We could not send your inquiry. Please try again or email sales@maxvor.com.',
+  formSelect: 'Select a product category',
+  formOther: 'Other',
+  formNew: 'Submit another inquiry',
+  formTracking: 'Tracking reference',
+  formConfirmation: 'Our export team will contact you using the details you provided.',
+  navigationMenu: 'Main navigation',
+  faqIntro: 'Answers to common questions about sourcing medical products from MAXVOR.',
+  faqQuoteQuestion: 'How do I request a quote?',
+  faqSampleQuestion: 'Can I request a sample?',
+  faqSampleAnswer: 'Send us the model or product category, destination country, and quantity so we can confirm sample availability.',
+  faqDocsQuestion: 'Which export documents can I request?',
+  blogSearch: 'Search articles',
+  noArticlesFound: 'No articles match your search.',
+  sourceNotice: 'English source content',
+  openEnglish: 'Open English version',
+  notFound: 'Page not found'
 };

@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import Header from './components/header/Header';
 import Footer from './components/footer/Footer';
 import HomePage from './pages/HomePage';
+import LocalizedPage from './pages/LocalizedPage';
 import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import CertificationsPage from './pages/CertificationsPage';
@@ -20,16 +21,18 @@ import ScrollToTop from './components/common/ScrollToTop';
 import FloatingContactWidget from './components/common/FloatingContactWidget';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Mail, FileText } from 'lucide-react';
+import { useLanguage } from './i18n/LanguageContext';
 
 function AppContent() {
   const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
+  const { lang } = useLanguage();
+  const isAdmin = lang === 'en' && /^\/admin(?:\/|$)/.test(location.pathname);
 
   // SPA Route Pageview Tracking for Google Analytics 4
   React.useEffect(() => {
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'page_view', {
-        page_path: location.pathname + location.search,
+        page_path: window.location.pathname + location.search,
         page_location: window.location.href,
         page_title: document.title
       });
@@ -62,6 +65,10 @@ function AppContent() {
     setCertModalOpen(true);
   };
 
+  const forLocale = (page, englishPage) => lang === 'en'
+    ? englishPage
+    : <LocalizedPage page={page} onOpenRfq={handleOpenRfq} />;
+
   if (isAdmin) {
     return (
       <Routes>
@@ -84,11 +91,11 @@ function AppContent() {
           <Route 
             path="/" 
             element={
-              <HomePage 
+              forLocale('home', <HomePage
                 onOpenRfq={handleOpenRfq} 
                 onSelectCert={handleSelectCert}
                 onQuickView={handleQuickView}
-              />
+              />)
             } 
           />
           <Route 
@@ -112,27 +119,27 @@ function AppContent() {
           <Route 
             path="/certifications" 
             element={
-              <CertificationsPage 
+              forLocale('certifications', <CertificationsPage
                 onSelectCert={handleSelectCert} 
                 onOpenRfq={handleOpenRfq} 
-              />
+              />)
             } 
           />
           <Route 
             path="/about" 
-            element={<AboutPage onOpenRfq={handleOpenRfq} />} 
+            element={forLocale('about', <AboutPage onOpenRfq={handleOpenRfq} />)}
           />
           <Route 
             path="/faq" 
-            element={<FaqPage onOpenRfq={handleOpenRfq} />} 
+            element={forLocale('faq', <FaqPage onOpenRfq={handleOpenRfq} />)}
           />
           <Route 
             path="/resources/faq" 
-            element={<FaqPage onOpenRfq={handleOpenRfq} />} 
+            element={lang === 'en' ? <FaqPage onOpenRfq={handleOpenRfq} /> : <Navigate to="/faq" replace />}
           />
           <Route 
             path="/resources" 
-            element={<Navigate to="/faq" replace />} 
+            element={lang === 'en' ? <FaqPage onOpenRfq={handleOpenRfq} /> : <Navigate to="/faq" replace />}
           />
           <Route 
             path="/oem" 
@@ -140,19 +147,19 @@ function AppContent() {
           />
           <Route 
             path="/contact" 
-            element={<ContactPage />} 
+            element={forLocale('contact', <ContactPage />)}
           />
           <Route 
             path="/blog" 
-            element={<BlogPage onOpenRfq={handleOpenRfq} />} 
+            element={forLocale('blog', <BlogPage onOpenRfq={handleOpenRfq} />)}
           />
           <Route 
             path="/blog/page/:pageNumber" 
-            element={<BlogPage onOpenRfq={handleOpenRfq} />} 
+            element={forLocale('blog', <BlogPage onOpenRfq={handleOpenRfq} />)}
           />
           <Route 
             path="/news" 
-            element={<BlogPage onOpenRfq={handleOpenRfq} />} 
+            element={lang === 'en' ? <BlogPage onOpenRfq={handleOpenRfq} /> : <Navigate to="/blog" replace />}
           />
           <Route 
             path="/blog/:articleId" 
@@ -198,9 +205,10 @@ function AppContent() {
 }
 
 export default function App() {
+  const { lang } = useLanguage();
   return (
     <ErrorBoundary>
-      <Router>
+      <Router basename={lang === 'en' ? undefined : `/${lang}`}>
         <ScrollToTop />
         <AppContent />
       </Router>

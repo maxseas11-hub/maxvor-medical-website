@@ -17,13 +17,12 @@ export default function BlogDetailPage({ onOpenRfq }) {
 
   const article = getArticleById(articleId);
 
-  usePageSeo({ articleData: article });
+  usePageSeo({ articleData: article, notFound: !article });
 
   if (!article) {
     return (
       <div className="w-full bg-canvas min-h-screen py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-primary">{lang === 'fr' ? 'Article Non Trouvé' : 'Article Not Found'}</h2>
-        <p className="text-muted text-sm">{lang === 'fr' ? 'Le guide clinique que vous recherchez n’est pas disponible.' : 'The clinical guide you are looking for does not exist or has been relocated.'}</p>
+        <h2 className="text-2xl font-bold text-primary">{t('notFound', 'Article Not Found')}</h2>
         <Link to="/blog" className="inline-block px-5 py-2.5 rounded-xl bg-secondary text-white font-bold text-xs">
           {t('blogBackToHub')}
         </Link>
@@ -40,6 +39,8 @@ export default function BlogDetailPage({ onOpenRfq }) {
     && (!isProductLink || (linkedProduct && linkedProduct.isActive !== false));
   const publishDate = article.date || article.publishDate;
   const relatedArticles = articles.filter(a => a.id !== article.id).slice(0, 2);
+  const sourceContent = article.contentLocale === 'en' ? { lang: 'en', dir: 'ltr' } : {};
+  const bodyClass = 'prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed space-y-4';
 
   return (
     <div className="w-full bg-canvas min-h-screen py-10 md:py-16" data-component="blog-detail-page">
@@ -66,6 +67,12 @@ export default function BlogDetailPage({ onOpenRfq }) {
         </div>
 
         {/* Article Header */}
+        {article.contentLocale === 'en' && (
+          <p className="mb-6 rounded-xl border border-border-soft bg-white px-4 py-3 text-sm text-slate-700">
+            {t('sourceNotice')}{' '}
+            <a href={`/blog/${article.slug || article.id}`} className="font-semibold text-secondary underline">{t('openEnglish')}</a>
+          </p>
+        )}
         <div className="bg-white rounded-3xl border border-border-soft p-6 sm:p-10 shadow-card mb-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
             <span className="px-3 py-1 rounded-md bg-secondary-light text-secondary font-bold uppercase tracking-wider text-[11px]">
@@ -79,21 +86,24 @@ export default function BlogDetailPage({ onOpenRfq }) {
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
+          <h1 {...sourceContent} className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
             {article.title}
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed pt-2 border-t border-border-soft">
+          <p {...sourceContent} className="text-sm sm:text-base text-slate-600 leading-relaxed pt-2 border-t border-border-soft">
             {article.summary}
           </p>
         </div>
 
         {/* Article Body Content */}
         <div className="bg-white rounded-3xl border border-border-soft p-6 sm:p-10 shadow-card mb-8">
-          <div 
-            className="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed space-y-4"
-            dangerouslySetInnerHTML={{ __html: article.content }}
-          />
+          {article.translatedBody ? (
+            <div className={bodyClass}>
+              {article.translatedBody.trim().split(/\r?\n\s*\r?\n/).map((paragraph, index) => (
+                <p key={index} className="whitespace-pre-line">{paragraph}</p>
+              ))}
+            </div>
+          ) : <div {...sourceContent} className={bodyClass} dangerouslySetInnerHTML={{ __html: article.content }} />}
 
           {showRelatedLink && (
             <Link

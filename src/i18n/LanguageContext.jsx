@@ -1,36 +1,23 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { en } from './locales/en';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { getSiteData, fetchServerSiteData } from '../data/siteStore';
 import { FEATURED_PRODUCTS } from '../data/products';
 import { BLOG_ARTICLES } from '../data/articles';
 
-const translations = {
-  en
-};
+import { detectLocale } from './routing.js';
+import { localizedRecord, translate } from './localization.js';
 
 const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
   const [siteData, setSiteData] = useState(() => getSiteData());
 
-  // English is the only public language. Clear the legacy French preference so
-  // existing browsers cannot reopen the retired French site state.
-  const [lang] = useState('en');
+  const [locale] = useState(() => detectLocale(window.location.pathname));
+  const lang = locale.code;
 
   useEffect(() => {
-    try {
-      localStorage.removeItem('maxvor_lang');
-      document.documentElement.lang = 'en';
-    } catch {
-      // ignore localstorage errors
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      document.documentElement.lang = lang;
-    } catch {}
-  }, [lang]);
+    document.documentElement.lang = locale.tag;
+    document.documentElement.dir = locale.dir || 'ltr';
+  }, [locale]);
 
   // Initial fetch from Windows Server IIS backend
   useEffect(() => {
@@ -53,21 +40,18 @@ export function LanguageProvider({ children }) {
     return () => window.removeEventListener('maxvor_site_data_updated', handleDataUpdate);
   }, []);
 
-  const t = (key, fallback = '') => {
-    const currentDict = translations[lang] || translations.en;
-    if (currentDict && currentDict[key]) {
-      return currentDict[key];
-    }
-    const enDict = translations.en;
-    if (enDict && enDict[key]) {
-      return enDict[key];
-    }
-    return fallback || key;
-  };
-
-  const categories = siteData.categoriesEn || [];
-  const products = (siteData.productsEn || []).filter(p => p.isActive !== false);
-  const articles = (siteData.articlesEn || []).filter(a => a.isPublished !== false);
+  const t = (key, fallback = '') => translate(lang, key, fallback);
+  const { categories, products, articles } = useMemo(() => {
+    const categories = (siteData.categoriesEn || []).map(category => localizedRecord(lang, 'categories', category));
+    const products = (siteData.productsEn || []).filter(p => p.isActive !== false).map(product => {
+      const record = localizedRecord(lang, 'products', product);
+      const category = categories.find(item => item.id === product.categoryId);
+      return lang !== 'en' && category ? { ...record, categoryName: category.shortName } : record;
+    });
+    const articles = (siteData.articlesEn || []).filter(a => a.isPublished !== false)
+      .map(article => localizedRecord(lang, 'articles', article));
+    return { categories, products, articles };
+  }, [siteData, lang]);
   const navigation = siteData.navigation || [];
   const pageContent = siteData.pageContent || {};
   const seo = siteData.seo || {};
@@ -89,7 +73,7 @@ export function LanguageProvider({ children }) {
       ...FEATURED_PRODUCTS
     ];
 
-    return allProds.find(p => 
+    const product = allProds.find(p =>
       p && (
         p.id === id || 
         p.slug === id || 
@@ -99,7 +83,8 @@ export function LanguageProvider({ children }) {
         p.slug?.toLowerCase() === cleanId || 
         p.model?.toLowerCase() === cleanId
       )
-    ) || null;
+    );
+    return product?.isActive === false ? null : localizedRecord(lang, 'products', product);
   };
 
   const getCategoryById = (id) => {
@@ -116,7 +101,7 @@ export function LanguageProvider({ children }) {
       ...BLOG_ARTICLES
     ];
 
-    return allArts.find(a => 
+    const article = allArts.find(a =>
       a && (
         a.id === id || 
         a.slug === id || 
@@ -125,12 +110,14 @@ export function LanguageProvider({ children }) {
         a.id?.toLowerCase() === cleanId || 
         a.slug?.toLowerCase() === cleanId
       )
-    ) || null;
+    );
+    return article?.isPublished === false ? null : localizedRecord(lang, 'articles', article);
   };
 
   return (
     <LanguageContext.Provider value={{
       lang,
+      locale,
       t,
       categories,
       products,

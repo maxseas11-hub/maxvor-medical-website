@@ -27,10 +27,8 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
 
   useEffect(() => {
     const cat = searchParams.get('category');
-    if (cat) {
-      setSelectedCategory(cat);
-    }
-  }, [searchParams]);
+    setSelectedCategory(categories.some(category => category.id === cat) ? cat : 'all');
+  }, [searchParams, categories]);
 
   const handleCategoryChange = (catId) => {
     setSelectedCategory(catId);
@@ -47,7 +45,8 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
     const matchCategory = selectedCategory === 'all' || product.categoryId === selectedCategory;
     const matchSearch = searchQuery.trim() === '' || 
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.categoryName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(product.categoryName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (product.sourceName && product.sourceName.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (product.model && product.model.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (product.shortDesc && product.shortDesc.toLowerCase().includes(searchQuery.toLowerCase()));
     
@@ -76,15 +75,15 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
         {/* Page Title */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-6 border-b border-border-soft">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+            {lang === 'en' && <span className="text-xs font-bold uppercase tracking-wider text-secondary">
               {lang === 'fr' ? 'Catalogue Officiel des Produits' : 'Official Product Catalog'}
-            </span>
+            </span>}
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary mt-1">
-              {activeCategoryObj ? activeCategoryObj.name : (lang === 'fr' ? 'Catalogue Médical & Consommables Cliniques' : 'Medical Equipment & Clinical Consumables')}
+              {activeCategoryObj ? activeCategoryObj.name : (lang === 'en' ? 'Medical Equipment & Clinical Consumables' : t('productsTitle'))}
             </h1>
             <p className="text-xs sm:text-sm text-muted mt-2 max-w-2xl">
               {activeCategoryObj 
-                ? activeCategoryObj.tagline 
+                ? activeCategoryObj.tagline || t('productsSubtitle')
                 : t('productsSubtitle')}
             </p>
           </div>
@@ -94,7 +93,7 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
             className="px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 shadow-sm transition-all"
           >
             <FileText className="w-4 h-4" />
-            {lang === 'fr' ? 'Demander une Cotation Groupée' : 'Request Bulk Line Quotation'}
+            {lang === 'en' ? 'Request Bulk Line Quotation' : t('navRequestRfq')}
           </button>
         </div>
 
@@ -185,7 +184,7 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
           {/* Results Count Line */}
           <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-border-soft">
             <span>
-              {t('showingResults')} <strong className="text-slate-900 font-extrabold">{filteredProducts.length}</strong> {t('ofProducts')}
+              {lang === 'en' ? t('showingResults') : t('results')} <strong className="text-slate-900 font-extrabold">{filteredProducts.length}</strong> {lang === 'en' && t('ofProducts')}
             </span>
           </div>
         </div>
@@ -233,9 +232,9 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
             <h4 className="text-base font-bold text-primary">
               {t('noProductsFound')}
             </h4>
-            <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto">
+            {lang === 'en' && <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto">
               {lang === 'fr' ? 'Essayez de réinitialiser vos termes de recherche ou sélectionnez une autre catégorie.' : 'Try adjusting your search terms or select another category.'}
-            </p>
+            </p>}
             <button
               onClick={() => {
                 setSearchQuery('');
