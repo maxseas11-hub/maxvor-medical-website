@@ -21,6 +21,12 @@ All notable changes, product uploads, architectural refactorings, and SEO milest
 - This preserves manually removed images across future builds and deployments without changing product IDs, Slugs, detail routes, or query behavior.
 - Existing server gallery records still require a one-time Admin cleanup for images that were previously saved; no physical files in `assets/uploads/` are removed by this change.
 
+## [v2.6.2] - 2026-12-01
+### 📝 Blog Content Expansion and Reading-Time Cleanup
+- Removed public reading-time labels from the blog listing and article detail views while retaining the admin `readTime` field for backward-compatible editing.
+- Added 10 English SEO-focused blog articles with unique IDs and Slugs, preserving all existing article records and routes.
+- Product catalog data, product image assets, admin site data, and uploaded assets are unchanged; the deployment package continues to exclude dynamic API data and uploads.
+
 ---
 
 ## [v2.5.0] - 2026-11-24

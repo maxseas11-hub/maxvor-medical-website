@@ -289,9 +289,6 @@ export default function BlogPage({ onOpenRfq }) {
                       <span className="text-[11px] font-bold text-slate-400 block uppercase tracking-wider">
                         {article.date || article.publishDate || '2026-11'}
                       </span>
-                      <span className="text-[11px] text-muted block">
-                        {article.readTime}
-                      </span>
                     </div>
 
                     {/* Middle Column: Core Content & SEO Intent Keyword */}

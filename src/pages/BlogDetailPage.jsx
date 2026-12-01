@@ -4,7 +4,6 @@ import {
   ChevronRight, 
   ArrowLeft, 
   Calendar, 
-  Clock, 
   Tag, 
   FileText, 
   CheckCircle2, 
@@ -74,10 +73,6 @@ export default function BlogDetailPage({ onOpenRfq }) {
               <span className="flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" />
                 {article.publishDate}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                {article.readTime}
               </span>
             </div>
           </div>
