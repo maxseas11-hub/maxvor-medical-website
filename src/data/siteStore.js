@@ -429,10 +429,14 @@ function mergeArticlesWithCode(storedList, codeList) {
   codeList.forEach(codeItem => {
     const key = (codeItem.id || codeItem.slug || '').toLowerCase();
     if (storedMap.has(key)) {
-      result.push({
-        ...codeItem,
-        ...storedMap.get(key)
-      });
+      const storedItem = storedMap.get(key);
+      const mergedItem = { ...codeItem, ...storedItem };
+      if (storedItem.relatedLink?.path === '/products'
+        && codeItem.relatedLink?.path?.startsWith('/products?category=')
+        && storedItem.relatedLink.label === codeItem.relatedLink.label) {
+        mergedItem.relatedLink = { ...storedItem.relatedLink, path: codeItem.relatedLink.path };
+      }
+      result.push(mergedItem);
     } else {
       result.push(codeItem);
     }

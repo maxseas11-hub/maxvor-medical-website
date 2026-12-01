@@ -8,7 +8,7 @@ All notable changes, product uploads, architectural refactorings, and SEO milest
 ### Search Discovery and Procurement Guides
 - Pointed `robots.txt` to the Maxvor sitemap and added both crawl files to the IIS copy instructions.
 - Aligned the public HTML metadata with the current catalog, linked the existing site icon, and let each rendered route set its canonical URL.
-- Applied article SEO titles and descriptions when supplied, displayed publication dates, and exposed the configured links to relevant products or catalog categories. Admin edits preserve existing article metadata and links.
+- Applied article SEO titles and descriptions when supplied, displayed publication dates, and exposed the configured links to relevant products or catalog categories. Upgraded saved generic catalog links when they match the previous defaults and preserved custom links and metadata.
 - Used the product-supplier positioning in the homepage quote button.
 
 ---
