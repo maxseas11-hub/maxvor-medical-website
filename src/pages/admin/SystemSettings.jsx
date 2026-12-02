@@ -57,12 +57,12 @@ export default function SystemSettings() {
     const fileReader = new FileReader();
     if (e.target.files && e.target.files[0]) {
       fileReader.readAsText(e.target.files[0], 'UTF-8');
-      fileReader.onload = (event) => {
+      fileReader.onload = async (event) => {
         try {
           const parsed = JSON.parse(event.target.result);
           if (parsed && (parsed.siteData || parsed.productsEn)) {
             const dataToSave = parsed.siteData || parsed;
-            saveSiteData(dataToSave);
+            if (!(await saveSiteData(dataToSave))) return;
             if (Array.isArray(parsed.leads)) {
               saveLeads(parsed.leads);
             }

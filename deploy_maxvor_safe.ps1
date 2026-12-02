@@ -7,6 +7,7 @@
 param (
     [string]$TargetDir = "D:\wwwroot\maxvor",
     [string]$ZipFile = "",
+    [string]$CmsBackupDir = "",
     [switch]$StaticOnly
 )
 
@@ -63,6 +64,38 @@ Write-Host ""
 $appDataDir = Join-Path $TargetDir "App_Data"
 $uploadsDir = Join-Path $TargetDir "assets\uploads"
 $backupDir  = Join-Path $TargetDir "App_Data\snapshots"
+
+if ($StaticOnly) {
+    try {
+        $sitePath = (Resolve-Path -LiteralPath $TargetDir -ErrorAction Stop).ProviderPath.TrimEnd('\')
+        $cmsFile = Join-Path $sitePath 'App_Data\site_data.json'
+        if (Test-Path -LiteralPath $cmsFile -PathType Leaf) {
+            if (!$CmsBackupDir) {
+                $CmsBackupDir = Join-Path (Split-Path -Parent $sitePath) 'MaxvorContentBackups'
+            }
+            $backupPath = [IO.Path]::GetFullPath($CmsBackupDir).TrimEnd('\')
+            if ($backupPath.Equals($sitePath, [StringComparison]::OrdinalIgnoreCase) -or
+                $backupPath.StartsWith($sitePath + '\', [StringComparison]::OrdinalIgnoreCase)) {
+                throw 'Choose a CMS backup directory outside the IIS site.'
+            }
+            New-Item -ItemType Directory -Path $backupPath -Force -ErrorAction Stop | Out-Null
+            $name = 'site-data-' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff') + '-' + [Guid]::NewGuid().ToString('N') + '.json'
+            $cmsBackup = Join-Path $backupPath $name
+            Copy-Item -LiteralPath $cmsFile -Destination $cmsBackup -ErrorAction Stop
+            try {
+                $rawCms = Get-Content -LiteralPath $cmsBackup -Raw -Encoding UTF8 -ErrorAction Stop
+                $cmsData = ConvertFrom-Json -InputObject $rawCms -ErrorAction Stop
+                if ($cmsData -isnot [PSCustomObject]) { throw 'Expected a JSON object.' }
+            } catch {
+                throw "The saved CMS file is not valid JSON. Its original bytes are at $cmsBackup"
+            }
+            Write-Host "[SNAPSHOT] Live CMS backup: $cmsBackup"
+        }
+    } catch {
+        Write-Host "[ERROR] CMS backup failed. The site has not been updated. $_" -ForegroundColor Red
+        Exit 1
+    }
+}
 
 if (!$StaticOnly -and (Test-Path -LiteralPath $appDataDir)) {
     if (!(Test-Path $backupDir)) {

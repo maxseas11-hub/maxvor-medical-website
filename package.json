@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/build-localized-pages.mjs",
+    "cms:snapshot": "node scripts/snapshot-live-content.mjs",
     "translations:stage": "node scripts/stage-localization.mjs",
     "preview": "vite preview"
   },

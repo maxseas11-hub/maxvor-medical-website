@@ -1,7 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { getSiteData, fetchServerSiteData } from '../data/siteStore';
-import { FEATURED_PRODUCTS } from '../data/products';
-import { BLOG_ARTICLES } from '../data/articles';
 
 import { detectLocale } from './routing.js';
 import { localizedRecord, translate } from './localization.js';
@@ -10,6 +8,7 @@ const LanguageContext = createContext();
 
 export function LanguageProvider({ children }) {
   const [siteData, setSiteData] = useState(() => getSiteData());
+  const [cmsStatus, setCmsStatus] = useState('loading');
 
   const [locale] = useState(() => detectLocale(window.location.pathname));
   const lang = locale.code;
@@ -21,8 +20,8 @@ export function LanguageProvider({ children }) {
 
   // Initial fetch from Windows Server IIS backend
   useEffect(() => {
-    fetchServerSiteData().then(data => {
-      if (data) setSiteData(data);
+    fetchServerSiteData().then(available => {
+      setCmsStatus(available || import.meta.env.DEV ? 'ready' : 'unavailable');
     });
   }, []);
 
@@ -68,12 +67,7 @@ export function LanguageProvider({ children }) {
   const getProductById = (id) => {
     if (!id) return null;
     const cleanId = String(id).toLowerCase().trim().replace(/^\/products\//, '').replace(/\/$/, '');
-    const allProds = [
-      ...(siteData.productsEn || []),
-      ...FEATURED_PRODUCTS
-    ];
-
-    const product = allProds.find(p =>
+    const product = siteData.productsEn.find(p =>
       p && (
         p.id === id || 
         p.slug === id || 
@@ -96,12 +90,7 @@ export function LanguageProvider({ children }) {
   const getArticleById = (id) => {
     if (!id) return null;
     const cleanId = String(id).toLowerCase().trim().replace(/^\/blog\//, '').replace(/\/$/, '');
-    const allArts = [
-      ...(siteData.articlesEn || []),
-      ...BLOG_ARTICLES
-    ];
-
-    const article = allArts.find(a =>
+    const article = siteData.articlesEn.find(a =>
       a && (
         a.id === id || 
         a.slug === id || 
@@ -127,6 +116,7 @@ export function LanguageProvider({ children }) {
       seo,
       keywordTags,
       siteData,
+      cmsStatus,
       getProductById,
       getCategoryById,
       getArticleById
