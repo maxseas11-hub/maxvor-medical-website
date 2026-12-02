@@ -23,7 +23,10 @@ export function localizedRecord(code, section, source) {
   }
   if (!hasTranslation(code, section, source.id)) return { ...source, contentLocale: 'en' };
   if (section === 'articles') {
-    return { ...source, title: copy.title, summary: copy.summary, translatedBody: copy.body, contentLocale: code };
+    return {
+      ...source, title: copy.title, summary: copy.summary, translatedBody: copy.body, contentLocale: code,
+      relatedLink: source.relatedLink && { ...source.relatedLink, label: copy.relatedLabel || source.relatedLink.label },
+    };
   }
   const lines = value => value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   return {

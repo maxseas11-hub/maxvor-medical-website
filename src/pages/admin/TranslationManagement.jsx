@@ -11,6 +11,7 @@ const actionStyle = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-
 
 function sourceText(section, record, field) {
   if (section === 'copy') return translate('en', field);
+  if (field === 'relatedLabel') return record.relatedLink?.label || '';
   if (field === 'body') return new DOMParser().parseFromString(record.content || '', 'text/html').body.textContent;
   if (field === 'specsText') {
     const specs = record.detailedSpecs || record.specs || {};

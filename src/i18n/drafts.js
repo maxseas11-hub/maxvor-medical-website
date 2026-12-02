@@ -4,7 +4,12 @@ import { translatedLocales } from './routing.js';
 export const contentFields = {
   categories: { name: 'Name', shortName: 'Short name', tagline: 'Description' },
   products: { name: 'Name', shortDesc: 'Description', keyFeatures: 'Key features (one per line)', applications: 'Applications (one per line)', specsText: 'Specifications (one label: value per line)' },
-  articles: { title: 'Title', summary: 'Summary', body: 'Body (separate paragraphs with an empty line)' },
+  articles: {
+    title: 'Title',
+    summary: 'Summary',
+    body: 'Body (separate blocks with an empty line, start headings with ##)',
+    relatedLabel: 'Related link text (optional)',
+  },
 };
 
 const requiredFields = {

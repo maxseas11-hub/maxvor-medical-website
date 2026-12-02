@@ -99,9 +99,12 @@ export default function BlogDetailPage({ onOpenRfq }) {
         <div className="bg-white rounded-3xl border border-border-soft p-6 sm:p-10 shadow-card mb-8">
           {article.translatedBody ? (
             <div className={bodyClass}>
-              {article.translatedBody.trim().split(/\r?\n\s*\r?\n/).map((paragraph, index) => (
-                <p key={index} className="whitespace-pre-line">{paragraph}</p>
-              ))}
+              {article.translatedBody.trim().split(/\r?\n\s*\r?\n/).map((block, index) => {
+                const heading = block.match(/^##[ \t]+([^\r\n]+)$/);
+                return heading
+                  ? <h2 key={index} className="text-lg font-bold text-slate-900">{heading[1]}</h2>
+                  : <p key={index} className="whitespace-pre-line">{block}</p>;
+              })}
             </div>
           ) : <div {...sourceContent} className={bodyClass} dangerouslySetInnerHTML={{ __html: article.content }} />}
 
