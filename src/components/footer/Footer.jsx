@@ -10,6 +10,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import LanguageSwitcher from '../common/LanguageSwitcher';
 
 export default function Footer({ onOpenRfq }) {
   const { t, categories, lang } = useLanguage();
@@ -32,7 +33,7 @@ export default function Footer({ onOpenRfq }) {
             </Link>
 
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
-              {t('footerDesc')}
+              {lang === 'en' ? t('footerDesc') : t('aboutPageSubtitle')}
             </p>
 
             <div className="pt-2 space-y-2 text-xs text-slate-600">
@@ -55,7 +56,7 @@ export default function Footer({ onOpenRfq }) {
                 onClick={() => onOpenRfq()}
                 className="px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs font-bold transition-all shadow-sm"
               >
-                {t('heroCtaQuote')}
+                {lang === 'en' ? t('heroCtaQuote') : t('navRequestRfq')}
               </button>
               <a
                 href="mailto:sales@maxvor.com"
@@ -70,7 +71,7 @@ export default function Footer({ onOpenRfq }) {
           {/* Col 3: Category Quick Links */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-              {lang === 'fr' ? 'Catégories d’Équipements' : 'Medical Product Lines'}
+              {lang === 'en' ? 'Medical Product Lines' : t('navProducts')}
             </h4>
             <ul className="space-y-2 text-xs text-slate-500">
               {categories.map((cat) => (
@@ -104,7 +105,7 @@ export default function Footer({ onOpenRfq }) {
               </li>
               <li>
                 <Link to="/faq" className="hover:text-secondary transition-colors">
-                  {lang === 'fr' ? 'Foire Aux Questions (FAQ)' : 'Frequently Asked Questions (FAQ)'}
+                  {lang === 'en' ? 'Frequently Asked Questions (FAQ)' : t('navFaq')}
                 </Link>
               </li>
               <li>
@@ -163,23 +164,22 @@ export default function Footer({ onOpenRfq }) {
       <div className="bg-canvas border-t border-border-soft py-6">
         <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
           <div>
-            <p>{t('footerCopyright')}</p>
+            <p>{lang === 'en' ? t('footerCopyright') : '© 2026 MAXVOR'}</p>
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-4">
             <Link to="/certifications" className="hover:text-primary transition-colors">
-              {lang === 'fr' ? 'Conformité & Normes' : 'Compliance & Standards'}
+              {t('navCertifications')}
             </Link>
             <Link to="/about" className="hover:text-primary transition-colors">
-              {lang === 'fr' ? 'À Propos' : 'About Us'}
+              {t('navAbout')}
             </Link>
             <Link to="/contact" className="hover:text-primary transition-colors">
-              {lang === 'fr' ? 'Support Client' : 'Customer Support'}
+              {t('navContact')}
             </Link>
-            <Link to="/admin" className="text-slate-400 hover:text-secondary font-mono text-[11px] transition-colors">
-              Admin Portal
-            </Link>
+            {lang === 'en' && <a href="/admin" className="text-slate-500 hover:text-secondary font-mono text-[11px] transition-colors">Admin Portal</a>}
           </div>
+          <LanguageSwitcher className="[&_ul]:bottom-full" />
         </div>
       </div>
 

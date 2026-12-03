@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
+import { hasTranslation, translate } from '../i18n/localization.js';
+import { localePath, locales, localizedPages, pageAlternates, pageCopyKeys } from '../i18n/routing.js';
 
 /**
  * Custom hook to dynamically apply SEO metadata to document head
@@ -16,9 +19,11 @@ export function usePageSeo({
   image = null,
   productData = null,
   articleData = null,
+  notFound = false,
   type = 'website'
 } = {}) {
   const { siteData, lang } = useLanguage();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const seo = siteData?.seo || {};
@@ -69,6 +74,32 @@ export function usePageSeo({
     if (keywords) finalKeywords = keywords;
     if (canonical) finalCanonical = canonical;
 
+    let equivalentPath = localizedPages[pageKey];
+    let availableLocales = locales;
+    const record = productData || articleData;
+    if (record) {
+      equivalentPath = `/${productData ? 'products' : 'blog'}/${record.slug || record.id}`;
+      availableLocales = locales.filter(({ code }) => hasTranslation(code, productData ? 'products' : 'articles', record.id));
+    }
+    const translated = lang !== 'en' && equivalentPath && availableLocales.some(({ code }) => code === lang);
+    const paginated = pageKey === 'blog' && pathname.startsWith('/blog/page/');
+    if (translated) {
+      finalCanonical = `${baseUrl}${localePath(lang, equivalentPath)}`;
+      if (record) {
+        finalTitle = `${productData?.name || articleData?.title} | MAXVOR`;
+        finalDesc = productData?.shortDesc || articleData?.summary || '';
+      } else {
+        const [nameKey, descriptionKey] = pageCopyKeys[pageKey];
+        finalTitle = `${translate(lang, nameKey)} | MAXVOR`;
+        finalDesc = translate(lang, descriptionKey);
+      }
+    }
+    const unindexed = notFound || (lang !== 'en' && (!translated || paginated));
+    if (notFound) {
+      finalTitle = `${translate(lang, 'notFound', 'Page Not Found')} | MAXVOR`;
+      finalCanonical = `${baseUrl}${localePath(lang, pathname)}`;
+    }
+
     // Apply Document Title
     if (finalTitle) {
       document.title = finalTitle;
@@ -90,7 +121,9 @@ export function usePageSeo({
     setMetaTag('name', 'keywords', finalKeywords);
 
     // Apply Robots
-    if (globalSeo.robotsIndexing !== false) {
+    if (unindexed) {
+      setMetaTag('name', 'robots', 'noindex, follow');
+    } else if (globalSeo.robotsIndexing !== false) {
       setMetaTag('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     } else {
       setMetaTag('name', 'robots', 'noindex, nofollow');
@@ -115,6 +148,16 @@ export function usePageSeo({
       document.head.appendChild(canonicalLink);
     }
     canonicalLink.setAttribute('href', finalCanonical);
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
+    if (!unindexed && !paginated && equivalentPath && availableLocales.length > 1 && globalSeo.robotsIndexing !== false) {
+      for (const [tag, path] of pageAlternates(equivalentPath, availableLocales)) {
+        const link = document.createElement('link');
+        link.rel = 'alternate';
+        link.hreflang = tag;
+        link.href = `${baseUrl}${path}`;
+        document.head.appendChild(link);
+      }
+    }
 
-  }, [siteData, lang, pageKey, title, description, keywords, canonical, image, productData, articleData, type]);
+  }, [siteData, lang, pathname, pageKey, title, description, keywords, canonical, image, productData, articleData, notFound, type]);
 }

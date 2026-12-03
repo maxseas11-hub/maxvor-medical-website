@@ -4,6 +4,8 @@
 import { FEATURED_PRODUCTS } from './products';
 import { CATEGORIES } from './categories';
 import { BLOG_ARTICLES } from './articles';
+import { addLocalizedSitemap } from '../i18n/sitemap';
+import published from '../i18n/published.json';
 
 const STORAGE_KEY = 'maxvor_cms_site_data_v11';
 
@@ -219,51 +221,16 @@ function normalizeProducts(list) {
       slug: p.slug || p.id,
       category: p.category || (p.categoryId === 'ultrasound-systems' ? 'point-of-care-ultrasound' : (p.categoryId === 'endoscopy-systems' ? 'endoscopy-systems' : 'bandages-wound-care')),
       image: mainImg,
-      gallery: gallery.length > 0 ? gallery : [mainImg],
-      seoTitle: p.seoTitle || p.seoTitleEn || (p.name ? `${p.name} | MAXVOR` : ''),
-      seoKeywords: p.seoKeywords || p.seoKeywordsEn || '',
-      seoDescription: p.seoDescription || p.seoDescriptionEn || p.shortDesc || '',
+      gallery: Array.isArray(p.gallery) ? p.gallery : gallery.length > 0 ? gallery : [mainImg],
+      seoTitle: p.seoTitle ?? p.seoTitleEn ?? (p.name ? `${p.name} | MAXVOR` : ''),
+      seoKeywords: p.seoKeywords ?? p.seoKeywordsEn ?? '',
+      seoDescription: p.seoDescription ?? p.seoDescriptionEn ?? p.shortDesc ?? '',
       isActive: p.isActive !== false
     };
   });
 }
 
-// Normalize navigation ensuring proper ordering and presence of Resources & FAQ
-function normalizeNavigation(list) {
-  if (!Array.isArray(list) || list.length === 0) return DEFAULT_NAVIGATION;
-  let nav = [...list];
-  const hasResources = nav.some(item => item.id === 'nav-resources' || item.path === '/faq' || item.path === '/resources');
-  
-  if (!hasResources) {
-    const resourcesItem = DEFAULT_NAVIGATION.find(item => item.id === 'nav-resources') || {
-      id: 'nav-resources',
-      labelEn: 'Resources',
-      labelFr: 'Ressources',
-      path: '/faq',
-      isVisible: true,
-      hasDropdown: true
-    };
-    const certIdx = nav.findIndex(item => item.path === '/certifications' || item.id === 'nav-certifications');
-    if (certIdx !== -1) {
-      nav.splice(certIdx + 1, 0, resourcesItem);
-    } else {
-      const blogIdx = nav.findIndex(item => item.path === '/blog' || item.id === 'nav-blog');
-      if (blogIdx !== -1) {
-        nav.splice(blogIdx, 0, resourcesItem);
-      } else {
-        nav.push(resourcesItem);
-      }
-    }
-  }
 
-  // Ensure Blogs is renamed from Clinical Articles if any old label exists
-  return nav.map(item => {
-    if (item.path === '/blog' || item.id === 'nav-blog') {
-      return { ...item, labelEn: 'Blogs', labelFr: 'Blogs' };
-    }
-    return item;
-  });
-}
 
 // Normalize articles ensuring id, slug, and publish status
 function normalizeArticles(list) {
@@ -299,207 +266,37 @@ function findStoredData() {
       const raw = localStorage.getItem(k);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return sanitizeB2B(parsed);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
       }
     } catch {}
   }
   return null;
 }
 
-// Intelligently merge stored products with codebase products so newly added products are automatically synchronized
-// and user-edited images/galleries from the admin panel are 100% preserved
-function mergeProductsWithCode(storedList, codeList) {
-  if (!Array.isArray(storedList) || storedList.length === 0) return normalizeProducts(codeList);
-  const storedMap = new Map();
-  storedList.forEach(p => {
-    if (!p) return;
-    if (p.id) storedMap.set(String(p.id).toLowerCase(), p);
-    if (p.slug) storedMap.set(String(p.slug).toLowerCase(), p);
-    if (p.model) storedMap.set(String(p.model).toLowerCase(), p);
-    if (p.name) storedMap.set(String(p.name).toLowerCase().trim(), p);
-  });
+const defaultSiteData = stripLegacyFrenchData(sanitizeB2B({
+  productsEn: FEATURED_PRODUCTS,
+  categoriesEn: CATEGORIES,
+  articlesEn: BLOG_ARTICLES,
+  navigation: DEFAULT_NAVIGATION,
+  seo: DEFAULT_SEO_SETTINGS,
+  pageContent: DEFAULT_PAGE_CONTENT,
+}));
 
-  const result = [];
-  const processedKeys = new Set();
-
-  codeList.forEach(codeItem => {
-    const key = (codeItem.id || codeItem.slug || '').toLowerCase();
-    const modelKey = (codeItem.model || '').toLowerCase();
-    const nameKey = (codeItem.name || '').toLowerCase().trim();
-
-    const matchedStored = (key && storedMap.get(key)) || (modelKey && storedMap.get(modelKey)) || (nameKey && storedMap.get(nameKey));
-
-    if (matchedStored) {
-      // Existing CMS records are authoritative for images. Do not append the
-      // code gallery: an image removed in Admin must stay removed after deploy.
-      const hasStoredGallery = Object.prototype.hasOwnProperty.call(matchedStored, 'gallery');
-      const storedGallery = Array.isArray(matchedStored.gallery) ? matchedStored.gallery : [];
-
-      let finalImg = matchedStored.image;
-      if (!finalImg || finalImg.includes('placeholder')) {
-        finalImg = codeItem.image || storedGallery[0];
-      }
-      if (finalImg && !finalImg.startsWith('/') && !finalImg.startsWith('http') && !finalImg.startsWith('data:')) {
-        finalImg = '/' + finalImg;
-      }
-
-      const finalGallery = hasStoredGallery
-        ? storedGallery
-        : (finalImg ? [finalImg] : []);
-
-      result.push({
-        ...codeItem,
-        ...matchedStored,
-        image: finalImg,
-        gallery: finalGallery.length > 0 ? finalGallery : [finalImg || '/assets/images/placeholder.svg'],
-        name: matchedStored.name || codeItem.name,
-        detailedSpecs: matchedStored.detailedSpecs || codeItem.detailedSpecs,
-        keyFeatures: matchedStored.keyFeatures || codeItem.keyFeatures,
-        shortDesc: matchedStored.shortDesc || codeItem.shortDesc,
-        categoryId: codeItem.categoryId || matchedStored.categoryId
-      });
-      if (matchedStored.id) processedKeys.add(String(matchedStored.id).toLowerCase());
-      if (matchedStored.slug) processedKeys.add(String(matchedStored.slug).toLowerCase());
-    } else {
-      result.push(codeItem);
-    }
-    if (key) processedKeys.add(key);
-  });
-
-  // Retain any custom products added dynamically by user in admin UI
-  storedList.forEach(p => {
-    if (!p) return;
-    const k = (p.id || p.slug || '').toLowerCase();
-    if (k && !processedKeys.has(k)) {
-      result.push(p);
-      processedKeys.add(k);
-    }
-  });
-
-  return normalizeProducts(result);
+// A saved CMS section owns its entire list, including empty lists and deletions.
+function hydrateSiteData(data = {}) {
+  return {
+    ...data,
+    productsEn: normalizeProducts(Array.isArray(data.productsEn) ? data.productsEn : defaultSiteData.productsEn),
+    categoriesEn: Array.isArray(data.categoriesEn) ? data.categoriesEn : defaultSiteData.categoriesEn,
+    articlesEn: normalizeArticles(Array.isArray(data.articlesEn) ? data.articlesEn : defaultSiteData.articlesEn),
+    navigation: Array.isArray(data.navigation) ? data.navigation : defaultSiteData.navigation,
+    seo: data.seo ?? defaultSiteData.seo,
+    pageContent: data.pageContent ?? defaultSiteData.pageContent,
+  };
 }
 
-// Intelligently merge categories
-function mergeCategoriesWithCode(storedList, codeList) {
-  if (!Array.isArray(storedList) || storedList.length === 0) return codeList;
-  const storedMap = new Map();
-  storedList.forEach(c => {
-    if (c && c.id) storedMap.set(String(c.id).toLowerCase(), c);
-  });
-
-  const result = [];
-  const processedKeys = new Set();
-
-  codeList.forEach(codeCat => {
-    const key = String(codeCat.id).toLowerCase();
-    if (storedMap.has(key)) {
-      result.push({
-        ...codeCat,
-        ...storedMap.get(key)
-      });
-    } else {
-      result.push(codeCat);
-    }
-    processedKeys.add(key);
-  });
-
-  storedList.forEach(c => {
-    if (c && c.id && !processedKeys.has(String(c.id).toLowerCase())) {
-      result.push(c);
-      processedKeys.add(String(c.id).toLowerCase());
-    }
-  });
-
-  return result;
-}
-
-// Intelligently merge stored articles with codebase articles so newly added articles are automatically synchronized
-function mergeArticlesWithCode(storedList, codeList) {
-  if (!Array.isArray(storedList) || storedList.length === 0) return normalizeArticles(codeList);
-  const storedMap = new Map();
-  storedList.forEach(a => {
-    if (!a) return;
-    const key = a.id || a.slug;
-    if (key) storedMap.set(String(key).toLowerCase(), a);
-  });
-
-  const result = [];
-  const processedKeys = new Set();
-
-  codeList.forEach(codeItem => {
-    const key = (codeItem.id || codeItem.slug || '').toLowerCase();
-    if (storedMap.has(key)) {
-      const storedItem = storedMap.get(key);
-      const mergedItem = { ...codeItem, ...storedItem };
-      if (storedItem.relatedLink?.path === '/products'
-        && codeItem.relatedLink?.path?.startsWith('/products?category=')
-        && storedItem.relatedLink.label === codeItem.relatedLink.label) {
-        mergedItem.relatedLink = { ...storedItem.relatedLink, path: codeItem.relatedLink.path };
-      }
-      result.push(mergedItem);
-    } else {
-      result.push(codeItem);
-    }
-    if (key) processedKeys.add(key);
-  });
-
-  storedList.forEach(a => {
-    if (!a) return;
-    const key = (a.id || a.slug || '').toLowerCase();
-    if (key && !processedKeys.has(key)) {
-      result.push(a);
-      processedKeys.add(key);
-    }
-  });
-
-  return normalizeArticles(result);
-}
-
-// Initialize or load site store with guaranteed backwards compatibility and code synchronization
 export function getSiteData() {
-  try {
-    const parsed = findStoredData();
-    if (!parsed) {
-      const initial = stripLegacyFrenchData({
-        productsEn: normalizeProducts(FEATURED_PRODUCTS),
-        categoriesEn: CATEGORIES,
-        articlesEn: normalizeArticles(BLOG_ARTICLES),
-        navigation: normalizeNavigation(DEFAULT_NAVIGATION),
-        seo: DEFAULT_SEO_SETTINGS,
-        pageContent: DEFAULT_PAGE_CONTENT,
-        lastUpdated: new Date().toISOString()
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      return initial;
-    }
-
-    const englishStoredData = stripLegacyFrenchData(parsed);
-    const merged = sanitizeB2B({
-      ...englishStoredData,
-      productsEn: mergeProductsWithCode(englishStoredData.productsEn, FEATURED_PRODUCTS),
-      categoriesEn: mergeCategoriesWithCode(parsed.categoriesEn, CATEGORIES),
-      articlesEn: mergeArticlesWithCode(parsed.articlesEn, BLOG_ARTICLES),
-      navigation: normalizeNavigation(parsed.navigation || DEFAULT_NAVIGATION),
-      seo: parsed.seo || DEFAULT_SEO_SETTINGS,
-      pageContent: parsed.pageContent || DEFAULT_PAGE_CONTENT,
-      lastUpdated: parsed.lastUpdated || new Date().toISOString()
-    });
-    
-    // Auto-save merged state to latest key
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-    return merged;
-  } catch (e) {
-    console.error('Failed to load site data', e);
-    return {
-      productsEn: normalizeProducts(FEATURED_PRODUCTS),
-      categoriesEn: CATEGORIES,
-      articlesEn: normalizeArticles(BLOG_ARTICLES),
-      navigation: normalizeNavigation(DEFAULT_NAVIGATION),
-      seo: DEFAULT_SEO_SETTINGS,
-      pageContent: DEFAULT_PAGE_CONTENT,
-      lastUpdated: new Date().toISOString()
-    };
-  }
+  return currentSiteData ?? hydrateSiteData(findStoredData() ?? {});
 }
 
 function stripLegacyFrenchData(data) {
@@ -516,74 +313,69 @@ function stripLegacyFrenchData(data) {
   return result;
 }
 
-export function saveSiteData(data) {
+let editVersion = 0;
+let saveQueue = Promise.resolve();
+let currentSiteData;
+
+function cacheSiteData(data) {
+  currentSiteData = hydrateSiteData(data);
   try {
-    const updated = {
-      ...stripLegacyFrenchData(data),
-      lastUpdated: new Date().toISOString()
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    // Dispatch a custom event so other components update reactively in real time
-    window.dispatchEvent(new CustomEvent('maxvor_site_data_updated', { detail: updated }));
-
-    // Asynchronously synchronize and persist to the Windows Server IIS backend
-    try {
-      fetch('/api/site-data.ashx', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8'
-        },
-        body: JSON.stringify(updated)
-      }).catch(err => {
-        // Silently handle offline/local mock mode
-        console.warn('Server sync skipped in offline/preview mode:', err.message);
-      });
-    } catch {}
-
-    return updated;
-  } catch (e) {
-    console.error('Failed to save site data', e);
-    return data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // The live CMS can still be used when browser storage is unavailable.
   }
+  window.dispatchEvent(new CustomEvent('maxvor_site_data_updated', { detail: currentSiteData }));
 }
 
-// Fetch live server-persisted database from IIS backend on app start
-export async function fetchServerSiteData() {
-  try {
-    const res = await fetch('/api/site-data.ashx');
-    if (res.ok) {
-      const serverData = await res.json();
-      if (serverData && typeof serverData === 'object') {
-        const serverDataEnglish = stripLegacyFrenchData(serverData);
-        const mergedServerData = sanitizeB2B({
-          ...serverDataEnglish,
-          productsEn: mergeProductsWithCode(serverDataEnglish.productsEn, FEATURED_PRODUCTS),
-          categoriesEn: mergeCategoriesWithCode(serverData.categoriesEn, CATEGORIES),
-          articlesEn: mergeArticlesWithCode(serverData.articlesEn, BLOG_ARTICLES),
-          navigation: normalizeNavigation(serverData.navigation || DEFAULT_NAVIGATION),
-          seo: serverData.seo || DEFAULT_SEO_SETTINGS,
-          pageContent: serverData.pageContent || DEFAULT_PAGE_CONTENT,
-          lastUpdated: new Date().toISOString()
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedServerData));
-        window.dispatchEvent(new CustomEvent('maxvor_site_data_updated', { detail: mergedServerData }));
-        
-        // Auto-persist merged 73 products back to Windows Server IIS so backend JSON stays up to date
-        try {
-          fetch('/api/site-data.ashx', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json; charset=utf-8' },
-            body: JSON.stringify(mergedServerData)
-          }).catch(() => {});
-        } catch {}
+export function saveSiteData(data) {
+  editVersion += 1;
+  const updated = { ...data, lastUpdated: new Date().toISOString() };
+  cacheSiteData(updated);
 
-        return mergedServerData;
+  saveQueue = saveQueue.then(async () => {
+    const response = await fetch('/api/site-data.ashx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(updated),
+    });
+    if (!response.ok) throw new Error(`CMS save returned HTTP ${response.status}`);
+    const result = await response.json();
+    if (result.success !== true) throw new Error('The CMS did not confirm the save.');
+    window.dispatchEvent(new CustomEvent('maxvor_site_data_save_status', { detail: 'saved' }));
+    return true;
+  }).catch(error => {
+    console.warn('Could not save site data to the server:', error);
+    window.dispatchEvent(new CustomEvent('maxvor_site_data_save_status', { detail: 'failed' }));
+    return false;
+  });
+
+  return saveQueue;
+}
+
+export async function fetchServerSiteData() {
+  const versionAtStart = editVersion;
+  try {
+    const response = await fetch('/api/site-data.ashx', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (response.ok) {
+      const saved = await response.json();
+      if (versionAtStart !== editVersion) return true;
+      if (saved?.status === 'not_initialized') {
+        cacheSiteData({});
+        return true;
+      }
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)
+        && ['productsEn', 'articlesEn', 'categoriesEn', 'navigation', 'seo', 'pageContent'].some(key => Object.hasOwn(saved, key))) {
+        cacheSiteData(saved);
+        return true;
       }
     }
-  } catch (e) {
-    // Normal in offline/local mock preview
+  } catch {
+    // Use the local cache when the live CMS is unavailable.
   }
-  return getSiteData();
+  return false;
 }
 
 // Upload image file directly to server's /assets/uploads/ directory
@@ -686,7 +478,9 @@ export function generateSitemapXml(siteData = null) {
   });
   xml += '</urlset>';
 
-  return xml;
+  return addLocalizedSitemap(xml, domain, {
+    products: data.productsEn || [], articles: data.articlesEn || [],
+  }, published);
 }
 
 // Generate dynamic robots.txt

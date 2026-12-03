@@ -15,6 +15,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
+import LanguageSwitcher from '../common/LanguageSwitcher';
 
 export default function Header({ onOpenRfq }) {
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
@@ -27,7 +28,7 @@ export default function Header({ onOpenRfq }) {
   const resourcesDropdownItems = [
     {
       id: 'dropdown-faq',
-      label: lang === 'fr' ? 'FAQ (Foire Aux Questions)' : 'FAQ (Frequently Asked Questions)',
+      label: t('navFaq'),
       desc: lang === 'fr' 
         ? 'Questions fréquentes sur l’approvisionnement, MOQ, échantillons et logistique' 
         : 'Common questions on orders, product specs, samples & shipping terms',
@@ -37,7 +38,7 @@ export default function Header({ onOpenRfq }) {
     },
     {
       id: 'dropdown-blog',
-      label: lang === 'fr' ? 'Blogs & Protocoles Cliniques' : 'Blogs & Clinical SOPs',
+      label: t('navBlog'),
       desc: lang === 'fr'
         ? 'Guides cliniques pour échographes portables et protocoles de pansements'
         : 'Point-of-care ultrasound operating manuals and wound care clinical guides',
@@ -46,7 +47,7 @@ export default function Header({ onOpenRfq }) {
     },
     {
       id: 'dropdown-cert',
-      label: lang === 'fr' ? 'Qualité & Certifications' : 'Quality & Certifications',
+      label: t('navCertifications'),
       desc: lang === 'fr'
         ? 'Normes ISO 13485, Déclarations de Conformité CE et dossiers techniques'
         : 'ISO 13485 compliance certificates, CE DoC dossiers and test reports',
@@ -74,13 +75,13 @@ export default function Header({ onOpenRfq }) {
     },
     { 
       id: 'nav-resources', 
-      label: lang === 'fr' ? 'Ressources' : 'Resources', 
+      label: t('navResources'),
       path: '/faq', 
       hasDropdown: true 
     },
     { 
       id: 'nav-blog', 
-      label: 'Blogs', 
+      label: t('navBlog'),
       path: '/blog' 
     },
     { 
@@ -107,8 +108,8 @@ export default function Header({ onOpenRfq }) {
   return (
     <header className="sticky top-0 z-40 w-full bg-white border-b border-border shadow-sm" data-component="site-header">
       {/* Top Notification Strip */}
-      <div className="bg-canvas-alt text-slate-700 text-[11px] sm:text-xs py-2 px-4 border-b border-border-soft">
-        <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 flex items-center justify-end">
+      <div className="bg-canvas-alt text-slate-700 text-[11px] sm:text-xs px-4 border-b border-border-soft">
+        <div className="w-full max-w-[1840px] mx-auto px-1 sm:px-8 lg:px-14 xl:px-20 flex items-center justify-end gap-3">
           <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-slate-600">
             <span className="hidden sm:inline text-slate-300">|</span>
 
@@ -117,9 +118,10 @@ export default function Header({ onOpenRfq }) {
               className="hover:text-secondary flex items-center gap-1.5 font-medium transition-colors"
             >
               <Mail className="w-3.5 h-3.5 text-secondary" />
-              <span>sales@maxvor.com</span>
+              <bdi>sales@maxvor.com</bdi>
             </a>
           </div>
+          <LanguageSwitcher />
         </div>
       </div>
 
@@ -162,7 +164,7 @@ export default function Header({ onOpenRfq }) {
 
                     {/* Mega Menu Dropdown Panel */}
                     {megaMenuOpen && (
-                      <div className="absolute left-1/2 -translate-x-1/2 top-full w-[780px] bg-white rounded-2xl shadow-dropdown border border-border-soft p-6 z-50">
+                      <div className="absolute left-1/2 -translate-x-1/2 top-full w-[min(660px,80vw)] bg-white rounded-2xl shadow-dropdown border border-border-soft p-6 z-50">
                         <div className="flex items-center justify-between pb-4 mb-4 border-b border-border-soft">
                           <div>
                             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
@@ -239,7 +241,7 @@ export default function Header({ onOpenRfq }) {
 
                     {/* Resources Dropdown Card */}
                     {resourcesDropdownOpen && (
-                      <div className="absolute left-0 top-full w-[420px] bg-white rounded-2xl shadow-dropdown border border-border-soft p-3 z-50 animate-in fade-in-50 duration-150">
+                      <div className="absolute start-0 top-full w-[420px] bg-white rounded-2xl shadow-dropdown border border-border-soft p-3 z-50 animate-in fade-in-50 duration-150">
                         <div className="p-2.5 pb-2 mb-1 border-b border-border-soft">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-secondary block">
                             {lang === 'fr' ? 'Ressources & Guides Médicaux' : 'MAXVOR Medical Resources'}
@@ -329,13 +331,14 @@ export default function Header({ onOpenRfq }) {
               onClick={() => onOpenRfq()}
               className="sm:hidden px-3 py-1.5 rounded-lg bg-secondary text-white text-xs font-bold"
             >
-              RFQ
+              {lang === 'en' ? 'RFQ' : t('navRequestRfq')}
             </button>
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-primary hover:bg-canvas"
-              aria-label="Toggle navigation menu"
+              aria-label={t('navigationMenu', 'Toggle navigation menu')}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>

@@ -7,6 +7,7 @@ import {
   Layers,
   FileEdit,
   Globe2,
+  Languages,
   BookOpen, 
   Settings, 
   LogOut, 
@@ -28,28 +29,27 @@ import NavigationManagement from './NavigationManagement';
 import PageContentManagement from './PageContentManagement';
 import SeoManagement from './SeoManagement';
 import ArticleManagement from './ArticleManagement';
+import TranslationManagement from './TranslationManagement';
 import SystemSettings from './SystemSettings';
 import { checkAdminAuth, setAdminAuth, getStoredLeads } from '../../data/adminInitialData';
-import { getSiteData } from '../../data/siteStore';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [leads, setLeads] = useState([]);
-  const [siteData, setSiteData] = useState(() => getSiteData());
+  const { siteData, cmsStatus } = useLanguage();
+  const [saveFailed, setSaveFailed] = useState(false);
   const [selectedLeadForInquiries, setSelectedLeadForInquiries] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     setIsAuthenticated(checkAdminAuth());
     setLeads(getStoredLeads());
-    setSiteData(getSiteData());
 
-    const handleUpdate = (e) => {
-      if (e.detail) setSiteData(e.detail);
-    };
-    window.addEventListener('maxvor_site_data_updated', handleUpdate);
-    return () => window.removeEventListener('maxvor_site_data_updated', handleUpdate);
+    const handleSaveStatus = event => setSaveFailed(event.detail === 'failed');
+    window.addEventListener('maxvor_site_data_save_status', handleSaveStatus);
+    return () => window.removeEventListener('maxvor_site_data_save_status', handleSaveStatus);
   }, []);
 
   const handleLogout = () => {
@@ -58,17 +58,21 @@ export default function AdminDashboard() {
   };
 
   const newLeadsCount = leads.filter(l => l.status === 'New').length;
-  const productsCount = siteData.productsEn?.length || 21;
-  const articlesCount = siteData.articlesEn?.length || 21;
+  const productsCount = siteData.productsEn.length;
+  const articlesCount = siteData.articlesEn.length;
 
   if (!isAuthenticated) {
     return <AdminLogin onLoginSuccess={() => {
       setIsAuthenticated(true);
       setLeads(getStoredLeads());
-      setSiteData(getSiteData());
     }} />;
   }
 
+  if (cmsStatus === 'loading') {
+    return <p className="p-6 text-sm text-slate-600" role="status">Loading site content…</p>;
+  }
+
+  const canOpenTab = tab => cmsStatus === 'ready' || ['overview', 'inquiries', 'translations'].includes(tab);
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, badge: null },
     { id: 'inquiries', label: 'Inquiries & Leads', icon: Mail, badge: newLeadsCount > 0 ? newLeadsCount : null },
@@ -77,6 +81,7 @@ export default function AdminDashboard() {
     { id: 'pages', label: 'Page Content & Media', icon: FileEdit, badge: null },
     { id: 'seo', label: 'SEO & Sitemaps', icon: Globe2, badge: null },
     { id: 'articles', label: 'SEO Knowledge Base', icon: BookOpen, badge: String(articlesCount) },
+    { id: 'translations', label: 'Languages & Translations', icon: Languages, badge: null },
     { id: 'settings', label: 'System Settings', icon: Settings, badge: null },
   ];
 
@@ -130,12 +135,13 @@ export default function AdminDashboard() {
               return (
                 <button
                   key={item.id}
+                  disabled={!canOpenTab(item.id)}
                   onClick={() => {
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
                   className={`
-                    w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer
+                    w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50
                     ${isActive 
                       ? 'bg-secondary text-white shadow-md shadow-secondary/20' 
                       : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'}
@@ -227,11 +233,21 @@ export default function AdminDashboard() {
 
         {/* Dynamic Tab Body */}
         <main className="p-4 sm:p-6 lg:p-8 flex-1 max-w-[1600px] w-full mx-auto">
+          {cmsStatus === 'unavailable' && (
+            <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+              Live site content is unavailable. Reload this page to reconnect before editing site content.
+            </p>
+          )}
+          {saveFailed && (
+            <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+              The server did not confirm your save. Keep this page open and try saving again.
+            </p>
+          )}
           {activeTab === 'overview' && (
             <AdminOverview 
               leads={leads}
               siteData={siteData}
-              onNavigateTab={(tab) => setActiveTab(tab)}
+              onNavigateTab={tab => { if (canOpenTab(tab)) setActiveTab(tab); }}
               onSelectLead={(lead) => setSelectedLeadForInquiries(lead)}
             />
           )}
@@ -262,6 +278,10 @@ export default function AdminDashboard() {
 
           {activeTab === 'articles' && (
             <ArticleManagement />
+          )}
+
+          {activeTab === 'translations' && (
+            <TranslationManagement siteData={siteData} />
           )}
 
           {activeTab === 'settings' && (

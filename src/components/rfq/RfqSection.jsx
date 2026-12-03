@@ -1,3 +1,4 @@
+import { rfqRequirements } from './inquiry';
 import React, { useState } from 'react';
 import { 
   FileText, 
@@ -20,7 +21,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import SectionHeading from '../common/SectionHeading';
 
 export default function RfqSection() {
-  const { t, categories, lang } = useLanguage();
+  const { t, categories, lang, locale } = useLanguage();
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -46,7 +47,6 @@ export default function RfqSection() {
     setFormData(prev => {
       const exists = prev.selectedCategories.includes(id);
       if (exists) {
-        if (prev.selectedCategories.length === 1) return prev;
         return { ...prev, selectedCategories: prev.selectedCategories.filter(c => c !== id) };
       } else {
         return { ...prev, selectedCategories: [...prev.selectedCategories, id] };
@@ -75,6 +75,7 @@ export default function RfqSection() {
 
     const payload = {
       Inquiry_ID: newInquiryId,
+      Inquiry_Language: locale.tag,
       Buyer_Name: formData.fullName,
       Buyer_Email: formData.workEmail,
       Buyer_Phone: formData.phone || 'N/A',
@@ -84,7 +85,7 @@ export default function RfqSection() {
       Interested_Categories: formData.selectedCategories.join(', '),
       Required_Certifications: formData.requiredCertifications.length > 0 ? formData.requiredCertifications.join(', ') : 'None Specified',
       Packaging_Requirement: formData.isCustomOem ? 'Custom Export Packaging & Labeling' : 'Standard Export Supply',
-      Specific_Requirements: formData.specRequirements || 'Standard catalog request'
+      Specific_Requirements: rfqRequirements(formData.specRequirements, locale.tag)
     };
 
     try {
@@ -98,10 +99,10 @@ export default function RfqSection() {
       if (localRes.ok && result && result.success) {
         setSubmitted(true);
       } else {
-        setErrorMessage(result?.error || result?.message || 'SMTP Connection Error');
+        setErrorMessage(t('formError', 'Unable to send. Try again or email sales@maxvor.com.'));
       }
-    } catch (err) {
-      setErrorMessage(err.message || 'Server connection error');
+    } catch {
+      setErrorMessage(t('formError', 'Unable to send. Try again or email sales@maxvor.com.'));
     } finally {
       setLoading(false);
     }
@@ -117,15 +118,13 @@ export default function RfqSection() {
         
         <div className="text-center space-y-3">
           <span className="text-xs font-bold uppercase tracking-wider text-secondary px-3.5 py-1 rounded-full bg-secondary/10 border border-secondary/20 inline-block">
-            {lang === 'fr' ? 'SUPPORT AUX ACHATS' : 'PURCHASING SUPPORT'}
+            {t('footerContactUs', 'PURCHASING SUPPORT')}
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-            {lang === 'fr' ? 'Vous Recherchez des Produits Médicaux Spécifiques ?' : 'Looking for Specific Medical Products?'}
+            {t('contactFormTitle', 'Looking for Specific Medical Products?')}
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            {lang === 'fr' 
-              ? 'Que vous recherchiez un produit, une marque ou un modèle particulier, MAXVOR est là pour vous aider. Dites-nous ce dont vous avez besoin. Nous assurons l’assistance au sourcing, les demandes techniques et les cotations pour achats unitaires ou commandes groupées.'
-              : 'Whether you\'re looking for a particular product, brand, or model, MAXVOR is here to help. Tell us what you need. We provide product inquiries, sourcing assistance, and quotations for individual purchases and larger orders.'}
+            {t('contactPageSubtitle', 'Tell us what you need, and our export team can respond with product and quotation details.')}
           </p>
         </div>
 
@@ -135,14 +134,14 @@ export default function RfqSection() {
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-slate-900">
-              {lang === 'fr' ? 'Demande de Cotation Enregistrée avec Succès !' : 'RFQ Inquiry Successfully Submitted!'}
+              {t('formSuccessTitle', 'RFQ Inquiry Successfully Submitted!')}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
               {t('formSuccessMsg')}
             </p>
             <div className="p-4 rounded-2xl bg-slate-50 border border-border-soft text-xs text-slate-700 max-w-sm mx-auto space-y-1">
-              <div>{lang === 'fr' ? 'Numéro de Référence :' : 'Tracking ID:'} <strong className="text-slate-900 font-mono">{inquiryId}</strong></div>
-              <div>{lang === 'fr' ? 'Email Destinataire :' : 'Confirmation:'} <strong>{formData.workEmail}</strong></div>
+              <div>{t('formTracking', 'Tracking ID')} <strong className="text-slate-900 font-mono"><bdi>{inquiryId}</bdi></strong></div>
+              <div>{t('formConfirmation', 'Confirmation email')} <strong><bdi>{formData.workEmail}</bdi></strong></div>
             </div>
             <button
               onClick={() => {
@@ -154,7 +153,7 @@ export default function RfqSection() {
                   company: '',
                   country: '',
                   orderType: 'Not Specified (Flexible)',
-                  selectedCategories: ['ultrasound-convex-color'],
+                  selectedCategories: [],
                   requiredCertifications: ['CE Directive', 'ISO 13485'],
                   specRequirements: '',
                   isCustomOem: false
@@ -162,7 +161,7 @@ export default function RfqSection() {
               }}
               className="px-6 py-2.5 rounded-xl bg-secondary text-white text-xs font-bold"
             >
-              {lang === 'fr' ? 'Soumettre une Autre Demande' : 'Submit Another RFQ'}
+              {t('formNew', 'Submit Another RFQ')}
             </button>
           </div>
         ) : (
@@ -171,35 +170,35 @@ export default function RfqSection() {
             {errorMessage && (
               <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
-                <span>{errorMessage} (Note: Offline / Local mode recorded)</span>
+                <span role="alert">{errorMessage}</span>
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
+                <label htmlFor="rfq-inline-name" className="text-xs font-bold text-slate-700">
                   {t('formFullName')}
                 </label>
-                <input
+                <input id="rfq-inline-name"
                   type="text"
                   required
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  placeholder="e.g. Dr. Jean Dupont / David Mutua"
+                  placeholder={lang === 'en' ? 'e.g. Dr. Jean Dupont / David Mutua' : undefined}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-xs text-slate-900 focus:outline-hidden focus:border-secondary"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
+                <label htmlFor="rfq-inline-email" className="text-xs font-bold text-slate-700">
                   {t('formEmail')}
                 </label>
-                <input
+                <input id="rfq-inline-email"
                   type="email"
                   required
                   value={formData.workEmail}
                   onChange={(e) => setFormData({ ...formData, workEmail: e.target.value })}
-                  placeholder="e.g. procurement@hospital.org"
+                  placeholder={lang === 'en' ? 'e.g. procurement@hospital.org' : undefined}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-xs text-slate-900 focus:outline-hidden focus:border-secondary"
                 />
               </div>
@@ -207,29 +206,29 @@ export default function RfqSection() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
+                <label htmlFor="rfq-inline-company" className="text-xs font-bold text-slate-700">
                   {t('formCompany')}
                 </label>
-                <input
+                <input id="rfq-inline-company"
                   type="text"
                   required
                   value={formData.company}
                   onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                  placeholder="Hospital / Distributor Name"
+                  placeholder={lang === 'en' ? 'Hospital / Distributor Name' : undefined}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-xs text-slate-900 focus:outline-hidden focus:border-secondary"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">
+                <label htmlFor="rfq-inline-country" className="text-xs font-bold text-slate-700">
                   {t('formCountry')}
                 </label>
-                <input
+                <input id="rfq-inline-country"
                   type="text"
                   required
                   value={formData.country}
                   onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                  placeholder="e.g. Cameroon, Kenya, Tanzania, Rwanda"
+                  placeholder={lang === 'en' ? 'e.g. Cameroon, Kenya, Tanzania, Rwanda' : undefined}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-xs text-slate-900 focus:outline-hidden focus:border-secondary"
                 />
               </div>
@@ -237,7 +236,7 @@ export default function RfqSection() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 block">
-                {lang === 'fr' ? 'Catégories d’Équipements Sélectionnées :' : 'Selected Equipment Lines:'}
+                {t('formProductInterest', 'Product or category of interest').replace('*', '').trim()}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-2 gap-2">
                 {categories.map((cat) => {
@@ -246,8 +245,9 @@ export default function RfqSection() {
                     <button
                       type="button"
                       key={cat.id}
+                        aria-pressed={isSelected}
                       onClick={() => handleCategoryToggle(cat.id)}
-                      className={`p-2.5 rounded-xl text-xs font-semibold text-left transition-all border flex items-center justify-between ${
+                      className={`p-2.5 rounded-xl text-xs font-semibold text-start transition-all border flex items-center justify-between ${
                         isSelected
                           ? 'bg-secondary/10 border-secondary text-secondary'
                           : 'bg-slate-50 border-border-soft text-slate-600 hover:bg-slate-100'
@@ -262,15 +262,15 @@ export default function RfqSection() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700">
+              <label htmlFor="rfq-inline-message" className="text-xs font-bold text-slate-700">
                 {t('formMessage')}
               </label>
-              <textarea
+              <textarea id="rfq-inline-message"
                 rows={3}
                 required
                 value={formData.specRequirements}
                 onChange={(e) => setFormData({ ...formData, specRequirements: e.target.value })}
-                placeholder={lang === 'fr' ? 'Détaillez vos besoins : modèles de sondes, quantités prévues, pays de destination, exigences d’appels d’offres...' : 'Detail your required probe models, estimated order volume, delivery destination, or tender registration criteria...'}
+                placeholder={lang === 'en' ? 'Detail your required probe models, estimated order volume, delivery destination, or tender registration criteria...' : undefined}
                 className="w-full p-3.5 rounded-xl bg-slate-50 border border-border-soft text-xs text-slate-900 focus:outline-hidden focus:border-secondary"
               />
             </div>
