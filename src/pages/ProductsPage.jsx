@@ -58,10 +58,10 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
 
   return (
     <div className="w-full bg-canvas min-h-screen py-10 md:py-16" data-component="products-catalog-page">
-      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20">
+      <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-8 lg:px-14 xl:px-20">
         
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-muted mb-6">
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs text-muted mb-4 sm:mb-6 overflow-x-auto whitespace-nowrap scrollbar-none">
           <Link to="/" className="hover:text-primary transition-colors">{t('navHome')}</Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="text-primary font-bold">{t('navProducts')}</span>
@@ -74,12 +74,12 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
         </div>
 
         {/* Page Title */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-6 border-b border-border-soft">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-border-soft">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
               {lang === 'fr' ? 'Catalogue Officiel des Produits' : 'Official Product Catalog'}
             </span>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary mt-1">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-primary mt-1 leading-tight">
               {activeCategoryObj ? activeCategoryObj.name : (lang === 'fr' ? 'Catalogue Médical & Consommables Cliniques' : 'Medical Equipment & Clinical Consumables')}
             </h1>
             <p className="text-xs sm:text-sm text-muted mt-2 max-w-2xl">
@@ -91,7 +91,7 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
 
           <button
             onClick={() => onOpenRfq(null, selectedCategory !== 'all' ? selectedCategory : null)}
-            className="px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 shadow-sm transition-all"
+            className="w-full md:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 shadow-sm transition-all"
           >
             <FileText className="w-4 h-4" />
             {lang === 'fr' ? 'Demander une Cotation Groupée' : 'Request Bulk Line Quotation'}
@@ -99,11 +99,11 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
         </div>
 
         {/* Top Filter Bar: Horizontal Category Tabs + Search Input */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-border-soft shadow-card mb-8 space-y-4">
+        <div className="bg-white rounded-2xl p-3 sm:p-5 border border-border-soft shadow-card mb-6 sm:mb-8 space-y-3 sm:space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             
             {/* Horizontal Category Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none -mx-1 px-1">
               <button
                 onClick={() => handleCategoryChange('all')}
                 className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-2 transition-all ${
@@ -146,7 +146,7 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
             </div>
 
             {/* Search Box & Reset Filter */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
               <div className="relative w-full sm:w-72 lg:w-80">
                 <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -173,7 +173,7 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
                     setSearchQuery('');
                     handleCategoryChange('all');
                   }}
-                  className="px-3.5 py-2.5 rounded-xl bg-canvas-alt hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors shrink-0"
+                  className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-canvas-alt hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors shrink-0"
                 >
                   {t('resetFilters')}
                 </button>
@@ -216,7 +216,7 @@ export default function ProductsPage({ onOpenRfq, onQuickView }) {
 
         {/* Full-Width Products Grid (4 Columns) */}
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-4 gap-6 xl:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 xl:gap-8">
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}

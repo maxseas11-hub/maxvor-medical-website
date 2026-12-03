@@ -22,7 +22,7 @@ export default function FeaturedProducts({ onOpenRfq, onQuickView }) {
 
   return (
     <section className="py-16 md:py-24 bg-white border-b border-border-soft" data-component="featured-products">
-      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20">
+      <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-8 lg:px-14 xl:px-20">
         
         {/* Section Header */}
         <SectionHeading
@@ -32,7 +32,7 @@ export default function FeaturedProducts({ onOpenRfq, onQuickView }) {
         />
 
         {/* Tabs Filter Bar */}
-        <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2">
+        <div className="flex items-center justify-start sm:justify-center gap-2 mb-8 sm:mb-10 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-none">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -49,7 +49,7 @@ export default function FeaturedProducts({ onOpenRfq, onQuickView }) {
         </div>
 
         {/* Product Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {filtered.slice(0, 8).map((prod) => (
             <ProductCard
               key={prod.id}

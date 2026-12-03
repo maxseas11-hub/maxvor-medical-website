@@ -19,7 +19,11 @@ import { useLanguage } from '../../i18n/LanguageContext';
 export default function FloatingContactWidget({ onOpenRfq }) {
   const { lang, t } = useLanguage();
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [hasScrolled, setHasScrolled] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return window.matchMedia('(min-width: 640px)').matches;
+  });
   const [copiedItem, setCopiedItem] = useState(null);
   const [activeTooltip, setActiveTooltip] = useState(null);
 
@@ -29,11 +33,9 @@ export default function FloatingContactWidget({ onOpenRfq }) {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 280) {
-        setShowScrollTop(true);
-      } else {
-        setShowScrollTop(false);
-      }
+      const scrolled = window.scrollY > 180;
+      setHasScrolled(scrolled);
+      setShowScrollTop(window.scrollY > 280);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -59,7 +61,7 @@ export default function FloatingContactWidget({ onOpenRfq }) {
   return (
     <aside 
       aria-label="Quick Contact & Inquiries"
-      className="fixed right-3 sm:right-6 bottom-6 z-50 flex flex-col items-end select-none"
+      className="fixed right-3 sm:right-6 bottom-4 sm:bottom-6 z-50 flex flex-col items-end select-none"
     >
       {/* Main Floating Action Hub */}
       <div className="relative flex flex-col items-end gap-2.5">

@@ -159,10 +159,10 @@ export default function BlogPage({ onOpenRfq }) {
 
   return (
     <div className="w-full bg-canvas min-h-screen py-10 md:py-16" data-component="blog-journal-page">
-      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20">
+      <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-8 lg:px-14 xl:px-20">
         
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-muted mb-8">
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs text-muted mb-5 sm:mb-8 overflow-x-auto whitespace-nowrap scrollbar-none">
           <Link to="/" className="hover:text-primary transition-colors">{t('navHome')}</Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <Link to="/blog" className="hover:text-primary transition-colors">{t('navBlog')}</Link>
@@ -177,11 +177,11 @@ export default function BlogPage({ onOpenRfq }) {
         </div>
 
         {/* Editorial Journal Header */}
-        <div className="border-b border-border-soft pb-10 mb-10">
+        <div className="border-b border-border-soft pb-7 sm:pb-10 mb-7 sm:mb-10">
           <span className="text-xs font-bold uppercase tracking-widest text-secondary block mb-2">
             {lang === 'fr' ? 'JOURNAL CLINIQUE, SOURCING & SOP MAXVOR' : 'MAXVOR CLINICAL, SOURCING & OPERATING MANUALS'}
           </span>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight max-w-4xl">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight max-w-4xl">
             {t('blogPageTitle')}
           </h1>
           <p className="text-sm sm:text-base text-slate-600 mt-4 max-w-3xl leading-relaxed">
@@ -189,7 +189,7 @@ export default function BlogPage({ onOpenRfq }) {
           </p>
 
           {/* Quick Category Navigation Bar */}
-          <div className="flex items-center gap-2 mt-8 overflow-x-auto pb-2">
+          <div className="flex items-center gap-2 mt-6 sm:mt-8 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-none">
             {categories.map((cat) => (
               <button
                 key={cat.id}
@@ -207,7 +207,7 @@ export default function BlogPage({ onOpenRfq }) {
         </div>
 
         {/* Search & Buyer Intent Keyword Matrix */}
-        <div className="bg-white rounded-2xl border border-border-soft p-5 sm:p-6 shadow-xs mb-10 space-y-4">
+        <div className="bg-white rounded-2xl border border-border-soft p-3 sm:p-6 shadow-xs mb-7 sm:mb-10 space-y-3 sm:space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="relative flex-1">
               <input
@@ -275,7 +275,7 @@ export default function BlogPage({ onOpenRfq }) {
               return (
                 <article 
                   key={article.id || article.slug || idx}
-                  className={`bg-white rounded-2xl border p-6 sm:p-8 hover:border-slate-400 transition-all shadow-xs group ${
+                  className={`bg-white rounded-2xl border p-4 sm:p-8 hover:border-slate-400 transition-all shadow-xs group ${
                     isManualSop ? 'border-secondary/40 ring-1 ring-secondary/20' : 'border-border-soft'
                   }`}
                 >
@@ -283,7 +283,7 @@ export default function BlogPage({ onOpenRfq }) {
                     
                     {/* Left Column: Numbering & Date */}
                     <div className="lg:col-span-2 space-y-1">
-                      <span className="text-3xl sm:text-4xl font-mono font-black text-slate-200 group-hover:text-secondary transition-colors block">
+                      <span className="text-2xl sm:text-4xl font-mono font-black text-slate-200 group-hover:text-secondary transition-colors block">
                         #{articleIndex}
                       </span>
                       <span className="text-[11px] font-bold text-slate-400 block uppercase tracking-wider">
@@ -329,10 +329,10 @@ export default function BlogPage({ onOpenRfq }) {
                     </div>
 
                     {/* Right Column: CTA */}
-                    <div className="lg:col-span-2 flex lg:flex-col justify-end lg:items-end gap-3 pt-4 lg:pt-0">
+                    <div className="lg:col-span-2 flex lg:flex-col justify-end lg:items-end gap-3 pt-2 sm:pt-4 lg:pt-0">
                       <Link
                         to={`/blog/${article.slug || article.id}`}
-                        className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-secondary text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-xs"
+                        className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-secondary text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-xs"
                       >
                         {lang === 'fr' ? 'Lire l’Article' : 'Read Article'}
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -364,7 +364,7 @@ export default function BlogPage({ onOpenRfq }) {
 
         {/* Clean Numerical & Arrow Pagination Bar (10 Articles Per Page with Route Sync) */}
         {totalPages > 1 && (
-          <div className="mt-12 bg-white rounded-2xl border border-border-soft p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="mt-8 sm:mt-12 bg-white rounded-2xl border border-border-soft p-3 sm:p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
             
             {/* Status text */}
             <div className="text-xs text-slate-500 order-2 sm:order-1">
@@ -430,7 +430,7 @@ export default function BlogPage({ onOpenRfq }) {
         )}
 
         {/* Bottom RFQ Sourcing Banner */}
-        <div className="mt-14 bg-slate-900 text-white rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="mt-10 sm:mt-14 bg-slate-900 text-white rounded-3xl p-5 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-8">
           <div className="space-y-2 text-center md:text-left">
             <span className="text-xs font-bold text-secondary uppercase tracking-wider">
               {lang === 'fr' ? 'Guides Médicaux & Commandes' : 'Medical Guides & Orders'}
@@ -446,7 +446,7 @@ export default function BlogPage({ onOpenRfq }) {
           <div className="flex items-center gap-4 shrink-0">
             <button
               onClick={() => onOpenRfq()}
-              className="px-6 py-3.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-2"
+              className="w-full md:w-auto justify-center px-6 py-3.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-2"
             >
               <FileText className="w-4 h-4" />
               {t('heroCtaQuote')}

@@ -10,7 +10,7 @@ export default function ProductCard({ product, showCategory = true, onOpenRfq })
     >
       <Link to={`/products/${product.id}`} className="block flex-1 flex flex-col">
         {/* Product Image */}
-        <div className="relative w-full h-48 bg-white overflow-hidden flex items-center justify-center p-3">
+        <div className="relative w-full h-36 sm:h-48 bg-white overflow-hidden flex items-center justify-center p-2.5 sm:p-3">
           <img 
             src={product.image || '/assets/images/placeholder.svg'} 
             alt={product.name} 
@@ -37,7 +37,7 @@ export default function ProductCard({ product, showCategory = true, onOpenRfq })
         </div>
 
         {/* Content */}
-        <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+        <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between space-y-2">
           <div>
             {showCategory && (
               <div className="text-[11px] font-bold uppercase tracking-wider text-secondary mb-1">
@@ -45,7 +45,7 @@ export default function ProductCard({ product, showCategory = true, onOpenRfq })
               </div>
             )}
             
-            <h3 className="text-sm font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors line-clamp-2 min-h-[2.5rem]">
+            <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 leading-snug group-hover:text-secondary transition-colors line-clamp-2 min-h-[2.25rem] sm:min-h-[2.5rem]">
               {product.name}
             </h3>
           </div>
@@ -63,7 +63,7 @@ export default function ProductCard({ product, showCategory = true, onOpenRfq })
 
       {/* Quick Action Bar */}
       {onOpenRfq && (
-        <div className="px-4 pb-3 pt-0">
+        <div className="px-3 sm:px-4 pb-3 pt-0">
           <button
             onClick={(e) => {
               e.preventDefault();

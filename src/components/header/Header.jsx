@@ -125,14 +125,14 @@ export default function Header({ onOpenRfq }) {
 
       {/* Main Navigation Bar */}
       <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20">
-        <div className="flex items-center justify-between h-20 gap-4">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           
           {/* Brand Logo: MAXVOR Vector Logo */}
-          <Link to="/" className="flex items-center gap-3 group shrink-0">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
             <img 
               src="/assets/logo/maxvor-logo-light.svg" 
               alt="MAXVOR" 
-              className="h-10 sm:h-11 w-auto group-hover:scale-105 transition-transform"
+              className="h-8 sm:h-11 w-auto group-hover:scale-105 transition-transform"
             />
           </Link>
 
@@ -327,7 +327,7 @@ export default function Header({ onOpenRfq }) {
           <div className="lg:hidden flex items-center gap-2">
             <button
               onClick={() => onOpenRfq()}
-              className="sm:hidden px-3 py-1.5 rounded-lg bg-secondary text-white text-xs font-bold"
+              className="sm:hidden px-2.5 py-1.5 rounded-lg bg-secondary text-white text-[11px] font-bold"
             >
               RFQ
             </button>
@@ -346,14 +346,14 @@ export default function Header({ onOpenRfq }) {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-border bg-white px-4 pt-2 pb-6 space-y-2 animate-in slide-in-from-top-2 duration-150">
+        <div className="lg:hidden border-t border-border bg-white px-3 sm:px-4 pt-2 pb-5 sm:pb-6 space-y-1.5 sm:space-y-2 animate-in slide-in-from-top-2 duration-150">
           {navLinks.map((link) => {
             if (link.hasDropdown) {
               return (
                 <div key={link.id || link.path} className="border-b border-border-soft/60 pb-2">
                   <div 
                     onClick={() => setMobileResourcesOpen(!mobileResourcesOpen)}
-                    className="flex items-center justify-between px-4 py-2.5 rounded-xl text-base font-semibold text-primary hover:bg-canvas cursor-pointer"
+                    className="flex items-center justify-between px-3 sm:px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold text-primary hover:bg-canvas cursor-pointer"
                   >
                     <span>{link.label}</span>
                     <ChevronDown className={`w-4 h-4 transition-transform ${mobileResourcesOpen ? 'rotate-180' : ''}`} />
@@ -387,7 +387,7 @@ export default function Header({ onOpenRfq }) {
                 key={link.path}
                 to={link.path}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`block px-4 py-2.5 rounded-xl text-base font-semibold ${
+                className={`block px-3 sm:px-4 py-2.5 rounded-xl text-sm sm:text-base font-semibold ${
                   isActive(link.path)
                     ? 'bg-secondary-light/40 text-secondary'
                     : 'text-primary hover:bg-canvas'

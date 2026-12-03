@@ -36,7 +36,7 @@ export default function Hero({ onOpenRfq }) {
       className="relative w-full overflow-hidden bg-[#eef6fc] text-slate-900 border-b border-border-soft" 
       data-component="hero-section"
     >
-      {/* Background Graphic: Full-Bleed Edge-to-Edge Clean Medical Assortment Backdrop */}
+      {/* Background Graphic: full-bleed desktop backdrop and mobile foreground backdrop */}
       <div className="absolute inset-0 w-full h-full pointer-events-none hidden md:block overflow-hidden">
         <img 
           src="/assets/images/hero-banner-clean-bg.jpg" 
@@ -45,6 +45,16 @@ export default function Hero({ onOpenRfq }) {
         />
         {/* Soft Linear Gradient Mask for 100% Crisp Typography Legibility */}
         <div className="absolute inset-y-0 left-0 w-7/12 lg:w-1/2 bg-gradient-to-r from-[#eef6fc] via-[#eef6fc]/95 via-50% to-transparent" />
+      </div>
+
+      <div className="absolute inset-0 md:hidden pointer-events-none overflow-hidden bg-[#dcecf7]">
+        <img
+          src="/assets/images/hero-banner-clean-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#eef6fc]/95 via-[#eef6fc]/75 to-[#eef6fc]/35" />
       </div>
 
       {/* Main Content Container */}
@@ -107,16 +117,6 @@ export default function Hero({ onOpenRfq }) {
 
           </div>
 
-          {/* Mobile Fallback Clean Image */}
-          <div className="md:hidden w-full mt-4">
-            <div className="rounded-2xl overflow-hidden border border-border-soft shadow-card bg-white p-2">
-              <img 
-                src="/assets/images/hero-banner-clean-bg.jpg" 
-                alt="MAXVOR Medical Supplies Portfolio" 
-                className="w-full h-auto object-contain rounded-xl"
-              />
-            </div>
-          </div>
 
         </div>
       </div>
