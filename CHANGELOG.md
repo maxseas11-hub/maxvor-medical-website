@@ -4,6 +4,15 @@ All notable changes, product uploads, architectural refactorings, and SEO milest
 
 ---
 
+## [Unreleased]
+### Search Discovery and Procurement Guides
+- Pointed `robots.txt` to the Maxvor sitemap and added both crawl files to the IIS copy instructions.
+- Aligned the public HTML metadata with the current catalog, linked the existing site icon, and let each rendered route set its canonical URL.
+- Applied article SEO titles and descriptions when supplied, displayed publication dates, and exposed the configured links to relevant products or catalog categories. Upgraded saved generic catalog links when they match the previous defaults and preserved custom links and metadata.
+- Used the product-supplier positioning in the homepage quote button.
+
+---
+
 ## [v2.6.0] - 2026-11-30
 ### 🇬🇧 English-Only Public Site Transition
 - Removed the public language switcher and retired French frontend data modules while preserving the English product/article catalogs and all existing IDs and Slugs.

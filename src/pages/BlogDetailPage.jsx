@@ -4,13 +4,8 @@ import {
   ChevronRight, 
   ArrowLeft, 
   Calendar, 
-  Tag, 
-  FileText, 
-  CheckCircle2, 
-  Sparkles, 
-  ShieldCheck,
-  ArrowRight,
-  Package
+  Sparkles,
+  ArrowRight
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { usePageSeo } from '../hooks/usePageSeo';
@@ -37,6 +32,13 @@ export default function BlogDetailPage({ onOpenRfq }) {
   }
 
   const matchedProduct = article.matchedProductId ? getProductById(article.matchedProductId) : null;
+  const { label: relatedLabel, path: relatedPath } = article.relatedLink || {};
+  const isInternalLink = typeof relatedPath === 'string' && /^\/(?![\\/])/.test(relatedPath);
+  const isProductLink = isInternalLink && relatedPath.startsWith('/products/');
+  const linkedProduct = isProductLink ? getProductById(relatedPath) : null;
+  const showRelatedLink = !matchedProduct && relatedLabel && isInternalLink
+    && (!isProductLink || (linkedProduct && linkedProduct.isActive !== false));
+  const publishDate = article.date || article.publishDate;
   const relatedArticles = articles.filter(a => a.id !== article.id).slice(0, 2);
 
   return (
@@ -69,12 +71,12 @@ export default function BlogDetailPage({ onOpenRfq }) {
             <span className="px-3 py-1 rounded-md bg-secondary-light text-secondary font-bold uppercase tracking-wider text-[11px]">
               {article.category}
             </span>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1.5">
+            {publishDate && (
+              <time className="flex items-center gap-1.5" dateTime={publishDate}>
                 <Calendar className="w-3.5 h-3.5" />
-                {article.publishDate}
-              </span>
-            </div>
+                {publishDate}
+              </time>
+            )}
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
@@ -84,23 +86,6 @@ export default function BlogDetailPage({ onOpenRfq }) {
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed pt-2 border-t border-border-soft">
             {article.summary}
           </p>
-
-          {/* Primary & Secondary SEO Keyword Meta Anchors */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-border-soft space-y-2 text-xs">
-            <div className="flex items-center gap-2">
-              <Tag className="w-3.5 h-3.5 text-secondary" />
-              <span className="font-bold text-slate-900">{lang === 'fr' ? 'Intention de Recherche Buyer :' : 'Target Buyer Intent Search Query:'}</span>
-              <span className="font-semibold text-secondary">"{article.primaryKeyword}"</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-slate-400 text-[11px]">{lang === 'fr' ? 'Termes Associés :' : 'Related Sourcing Queries:'}</span>
-              {(Array.isArray(article.secondaryKeywords) ? article.secondaryKeywords : []).map((kw, idx) => (
-                <span key={idx} className="bg-white border border-border-soft px-2 py-0.5 rounded text-[11px] text-slate-600">
-                  {kw}
-                </span>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* Article Body Content */}
@@ -109,6 +94,16 @@ export default function BlogDetailPage({ onOpenRfq }) {
             className="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed space-y-4"
             dangerouslySetInnerHTML={{ __html: article.content }}
           />
+
+          {showRelatedLink && (
+            <Link
+              to={relatedPath}
+              className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-secondary hover:underline"
+            >
+              {relatedLabel}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          )}
 
           {/* Author Footnote */}
           <div className="mt-8 pt-6 border-t border-border-soft flex items-center justify-between text-xs text-muted">

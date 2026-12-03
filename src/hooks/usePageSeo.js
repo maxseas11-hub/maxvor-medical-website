@@ -24,12 +24,12 @@ export function usePageSeo({
     const seo = siteData?.seo || {};
     const globalSeo = seo.global || {};
     const pagesSeo = seo.pages || {};
-    const baseUrl = globalSeo.canonicalUrl || 'https://maxvor.com';
+    const baseUrl = (globalSeo.canonicalUrl || 'https://maxvor.com').replace(/\/+$/, '');
 
     let finalTitle = '';
     let finalDesc = '';
     let finalKeywords = '';
-    let finalCanonical = '';
+    let finalCanonical = `${baseUrl}/`;
     let finalImage = image || '/assets/images/cat-ultrasound-square.png';
 
     // 1. If Product Data is provided
@@ -42,26 +42,25 @@ export function usePageSeo({
     }
     // 2. If Article Data is provided
     else if (articleData) {
-      finalTitle = `${articleData.title} | MAXVOR`;
-      finalDesc = articleData.excerpt || articleData.summary || articleData.seoDescription || '';
+      finalTitle = articleData.seoTitle?.trim() || (articleData.title ? `${articleData.title} | MAXVOR` : 'MAXVOR');
+      finalDesc = articleData.seoMetaDesc?.trim() || articleData.excerpt || articleData.summary || articleData.seoDescription || '';
       finalKeywords = articleData.keywords || articleData.tags?.join(', ') || '';
       finalCanonical = `${baseUrl}/blog/${articleData.slug || articleData.id}`;
       finalImage = articleData.coverImage || articleData.image || finalImage;
     }
     // 3. If Page Key is provided (e.g. 'home', 'products', 'certifications', 'about', 'contact', 'blog')
-    else if (pageKey && pagesSeo[pageKey]) {
-      const p = pagesSeo[pageKey];
+    else if (pageKey) {
+      const p = pagesSeo[pageKey] || {};
       finalTitle = p.titleEn || globalSeo.siteTitleEn || 'MAXVOR';
       finalDesc = p.descEn || globalSeo.metaDescEn || '';
       finalKeywords = p.keywordsEn || globalSeo.metaKeywordsEn || '';
-      finalCanonical = `${baseUrl}${pageKey === 'home' ? '' : '/' + pageKey}`;
+      if (pageKey !== 'home') finalCanonical = `${baseUrl}/${pageKey}`;
     }
     // 4. Fallback to Global Defaults
     else {
       finalTitle = globalSeo.siteTitleEn || 'MAXVOR';
       finalDesc = globalSeo.metaDescEn || '';
       finalKeywords = globalSeo.metaKeywordsEn || '';
-      finalCanonical = baseUrl;
     }
 
     // Direct manual overrides

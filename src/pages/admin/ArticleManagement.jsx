@@ -133,8 +133,8 @@ export default function ArticleManagement() {
 
     let newArtsEn, newArtsFr;
     if (isEditing) {
-      newArtsEn = articlesEn.map(a => (a.id === currentArticle.id || a.slug === currentArticle.slug) ? enObj : a);
-      newArtsFr = articlesFr.map(a => (a.id === currentArticle.id || a.slug === currentArticle.slug) ? frObj : a);
+      newArtsEn = articlesEn.map(a => (a.id === currentArticle.id || a.slug === currentArticle.slug) ? { ...a, ...enObj } : a);
+      newArtsFr = articlesFr.map(a => (a.id === currentArticle.id || a.slug === currentArticle.slug) ? { ...a, ...frObj } : a);
     } else {
       newArtsEn = [enObj, ...articlesEn];
       newArtsFr = [frObj, ...articlesFr];

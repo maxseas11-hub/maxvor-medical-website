@@ -118,9 +118,16 @@
    Expand-Archive -Path $zip -DestinationPath $temp -Force
    Copy-Item -Path "$temp\index.html" -Destination "$target\index.html" -Force
    Copy-Item -Path "$temp\web.config" -Destination "$target\web.config" -Force
+   Copy-Item -Path "$temp\robots.txt", "$temp\sitemap.xml", "$temp\favicon.svg" -Destination $target -Force
    Copy-Item -Path "$temp\assets\*" -Destination "$target\assets\" -Recurse -Force
    (Get-Item "$target\web.config").LastWriteTime = Get-Date
    Remove-Item -Path $temp -Recurse -Force
    ```
 6. **站点地图同步**:
    - 如增删页面或产品，同步更新 `public/sitemap.xml` 并运行 XML 语法校验。
+
+### 两台电脑协作与发布记录
+
+- 每轮优化开始前查看 GitHub 的最新 `main` 和相关未合并 PR，把另一台电脑已推送的改动纳入当前工作。
+- 每次部署前把计划上线的源码提交并推送至 GitHub，从通过验证的对应提交生成 IIS 部署包。
+- 上线验证完成后，在对应 PR 或 `CHANGELOG.md` 记录上线日期和实际部署的 Git 提交 SHA，供两台电脑继续维护。

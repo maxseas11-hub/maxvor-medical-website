@@ -1047,7 +1047,7 @@ export const BLOG_ARTICLES = [
       <p>Use a weighted review sheet so every candidate is judged on clinical fit, usability, documentation, support, packaging, and commercial practicality. The final decision should identify open questions and assign an owner before launch. Keeping the evaluation record with the product content helps future sales and support teams understand the original assumptions and gives hospitals clearer information at the buying stage.</p>
     `,
     "relatedProductSlug": "handheld-color-doppler-convex-ultrasound-machine",
-    "relatedLink": {"label": "Explore Ultrasound Equipment", "path": "/products"}
+    "relatedLink": {"label": "Explore Ultrasound Equipment", "path": "/products?category=ultrasound-systems"}
   },
   {
     "id": "cohesive-bandage-vs-elastic-adhesive-wrap-selection-guide",
@@ -1100,7 +1100,7 @@ export const BLOG_ARTICLES = [
       <p>Before scoring bids, define how demonstrations, reference checks, document review, and physical inspection will be weighted. Use the same sample scenarios for each shortlisted system and record the results. Acceptance testing should confirm the delivered model, accessories, documentation, basic operation, and agreed training. A transparent process protects the hospital from ambiguous promises and gives clinical users a meaningful voice in the final selection.</p>
     `,
     "relatedProductSlug": "handheld-color-doppler-convex-ultrasound-machine",
-    "relatedLink": {"label": "Explore Ultrasound Equipment", "path": "/products"}
+    "relatedLink": {"label": "Explore Ultrasound Equipment", "path": "/products?category=ultrasound-systems"}
   },
   {
     "id": "point-of-care-ultrasound-image-documentation-workflow",
@@ -1126,7 +1126,7 @@ export const BLOG_ARTICLES = [
       <p>Audit a small sample of studies for patient identification, labels, representative views, measurements, and final storage. Share recurring errors as workflow improvements, not as isolated blame events. Training should include a complete demonstration from patient selection through image review. A consistent POCUS documentation workflow improves continuity, teaching, quality review, and communication between bedside clinicians.</p>
     `,
     "relatedProductSlug": "handheld-convex-ultrasound-probe-for-android",
-    "relatedLink": {"label": "View Handheld Ultrasound Probes", "path": "/products"}
+    "relatedLink": {"label": "View Handheld Ultrasound Probes", "path": "/products?category=ultrasound-systems"}
   },
   {
     "id": "medical-tape-skin-sensitivity-and-dressing-fixation-guide",
@@ -1204,6 +1204,6 @@ export const BLOG_ARTICLES = [
       <p>Inventory reports should be discussed with the staff who actually use the supplies. Ask which products are frequently substituted, which items create delays, and which purchases are driven by habit rather than current demand. A monthly review of stockouts, urgent orders, expiry waste, and supplier performance helps the clinic refine its reorder points and build a more resilient medical supply chain.</p>
     `,
     "relatedProductSlug": "medical-cohesive-elastic-bandage-self-adherent-wrap",
-    "relatedLink": {"label": "Explore Medical Consumables", "path": "/products"}
+    "relatedLink": {"label": "Explore Medical Consumables", "path": "/products?category=bandages-and-wound-care"}
   }
 ];
