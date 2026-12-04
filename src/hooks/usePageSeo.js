@@ -42,9 +42,11 @@ export function usePageSeo({
     }
     // 2. If Article Data is provided
     else if (articleData) {
-      finalTitle = `${articleData.title} | MAXVOR`;
-      finalDesc = articleData.excerpt || articleData.summary || articleData.seoDescription || '';
-      finalKeywords = articleData.keywords || articleData.tags?.join(', ') || '';
+      finalTitle = `${articleData.seoTitle || articleData.title || ''} | MAXVOR`;
+      finalDesc = articleData.seoDescription || articleData.seoMetaDesc || articleData.excerpt || articleData.summary || '';
+      finalKeywords = articleData.seoKeywords || articleData.keywords || (Array.isArray(articleData.secondaryKeywords)
+        ? [articleData.primaryKeyword, ...articleData.secondaryKeywords].filter(Boolean).join(', ')
+        : articleData.primaryKeyword || articleData.tags?.join(', ') || '');
       finalCanonical = `${baseUrl}/blog/${articleData.slug || articleData.id}`;
       finalImage = articleData.coverImage || articleData.image || finalImage;
     }
