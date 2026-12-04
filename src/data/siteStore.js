@@ -199,7 +199,7 @@ export const DEFAULT_PAGE_CONTENT = {
 // Normalize products ensuring id, slug, category, gallery, and SEO fields are consistently populated
 function normalizeProducts(list) {
   if (!Array.isArray(list)) return [];
-  return list.map(p => {
+  return list.map((p, index) => {
     let gallery = Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : (p.image ? [p.image] : []);
     let defaultCatImg = '/assets/images/cat-ultrasound-matrix.png';
     if (p.categoryId === 'bandages-and-wound-care' || p.category === 'bandages-and-wound-care') {
@@ -223,7 +223,8 @@ function normalizeProducts(list) {
       seoTitle: p.seoTitle || p.seoTitleEn || (p.name ? `${p.name} | MAXVOR` : ''),
       seoKeywords: p.seoKeywords || p.seoKeywordsEn || '',
       seoDescription: p.seoDescription || p.seoDescriptionEn || p.shortDesc || '',
-      isActive: p.isActive !== false
+      isActive: p.isActive !== false,
+      sortOrder: Number.isFinite(Number(p.sortOrder)) ? Number(p.sortOrder) : index + 1
     };
   });
 }
@@ -376,7 +377,7 @@ function mergeProductsWithCode(storedList, codeList) {
     }
   });
 
-  return normalizeProducts(result);
+  return normalizeProducts(result).sort((a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER));
 }
 
 // Intelligently merge categories

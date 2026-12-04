@@ -28,7 +28,7 @@ import { getSiteData, saveSiteData, generateSitemapXml, generateRobotsTxt, DEFAU
 export default function SeoManagement() {
   const [siteData, setSiteData] = useState(() => getSiteData());
   const [activeSubTab, setActiveSubTab] = useState('global'); // 'global' | 'pages' | 'products' | 'sitemap'
-  const [editLang, setEditLang] = useState('en');
+  const editLang = 'en';
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [copiedSitemap, setCopiedSitemap] = useState(false);
   const [copiedRobots, setCopiedRobots] = useState(false);
@@ -147,8 +147,6 @@ export default function SeoManagement() {
   // Product SEO Modal Handlers
   const handleOpenProductSeoModal = (product) => {
     const prodEn = productsEn.find(p => p.id === product.id || p.slug === product.slug) || product;
-    const prodFr = productsFr.find(p => p.id === product.id || p.slug === product.slug) || prodEn;
-
     setEditingProductSeo({
       id: prodEn.id || prodEn.slug,
       slug: prodEn.slug || prodEn.id,
@@ -323,22 +321,7 @@ export default function SeoManagement() {
                 </h3>
                 <p className="text-[11px] text-muted mt-0.5">Default fallback metadata applied when page-specific tags are not defined.</p>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditLang('en')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${editLang === 'en' ? 'bg-secondary text-white' : 'bg-slate-100 text-slate-600'}`}
-                >
-                  EN 🇬🇧
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditLang('fr')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${editLang === 'fr' ? 'bg-secondary text-white' : 'bg-slate-100 text-slate-600'}`}
-                >
-                  FR 🇫🇷
-                </button>
-              </div>
+              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-secondary text-white">English SEO</span>
             </div>
 
             <div className="space-y-4">

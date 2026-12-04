@@ -21,7 +21,6 @@ import { getSiteData, saveSiteData } from '../../data/siteStore';
 export default function ArticleManagement() {
   const [siteData, setSiteData] = useState(() => getSiteData());
   const [searchTerm, setSearchTerm] = useState('');
-  const [viewLang, setViewLang] = useState('en');
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   // Modal State
@@ -30,9 +29,7 @@ export default function ArticleManagement() {
   const [currentArticle, setCurrentArticle] = useState(null);
 
   const articlesEn = siteData.articlesEn || [];
-  const articlesFr = siteData.articlesFr || [];
-
-  const articleList = viewLang === 'en' ? articlesEn : articlesFr;
+  const articleList = articlesEn;
 
   const filteredArticles = articleList.filter(a => {
     const matchesSearch = 
@@ -50,11 +47,10 @@ export default function ArticleManagement() {
   };
 
   const handleDeleteArticle = (articleId) => {
-    if (window.confirm('Are you sure you want to delete this article from both English and French knowledge bases?')) {
+    if (window.confirm('Are you sure you want to delete this article from the English knowledge base?')) {
       const updated = {
         ...siteData,
-        articlesEn: articlesEn.filter(a => a.id !== articleId && a.slug !== articleId),
-        articlesFr: articlesFr.filter(a => a.id !== articleId && a.slug !== articleId)
+        articlesEn: articlesEn.filter(a => a.id !== articleId && a.slug !== articleId)
       };
       setSiteData(updated);
       saveSiteData(updated);
@@ -68,14 +64,11 @@ export default function ArticleManagement() {
       id: 'art-' + Date.now(),
       slug: 'clinical-guide-' + Math.floor(100 + Math.random() * 900),
       titleEn: '',
-      titleFr: '',
       category: 'Diagnostic Ultrasound SOP',
       date: new Date().toISOString().slice(0, 10),
       readTime: '6 min read',
       summaryEn: '',
-      summaryFr: '',
       contentEn: '',
-      contentFr: '',
       isPublished: true
     });
     setIsModalOpen(true);
@@ -83,21 +76,17 @@ export default function ArticleManagement() {
 
   const handleOpenEditModal = (article) => {
     setIsEditing(true);
-    const artFr = articlesFr.find(a => a.id === article.id || a.slug === article.slug) || {};
     const artEn = articlesEn.find(a => a.id === article.id || a.slug === article.slug) || article;
 
     setCurrentArticle({
       id: artEn.id || artEn.slug,
       slug: artEn.slug || artEn.id,
       titleEn: artEn.title || '',
-      titleFr: artFr.title || artEn.title || '',
       category: artEn.category || 'Diagnostic Ultrasound SOP',
       date: artEn.date || new Date().toISOString().slice(0, 10),
       readTime: artEn.readTime || '6 min read',
       summaryEn: artEn.summary || '',
-      summaryFr: artFr.summary || artEn.summary || '',
       contentEn: artEn.content || '',
-      contentFr: artFr.content || artEn.content || '',
       isPublished: artEn.isPublished !== false
     });
     setIsModalOpen(true);
@@ -119,31 +108,13 @@ export default function ArticleManagement() {
       isPublished: currentArticle.isPublished
     };
 
-    const frObj = {
-      id: currentArticle.id,
-      slug: currentArticle.slug,
-      title: currentArticle.titleFr || currentArticle.titleEn,
-      category: currentArticle.category,
-      date: currentArticle.date,
-      readTime: currentArticle.readTime,
-      summary: currentArticle.summaryFr || currentArticle.summaryEn,
-      content: currentArticle.contentFr || currentArticle.contentEn,
-      isPublished: currentArticle.isPublished
-    };
-
-    let newArtsEn, newArtsFr;
-    if (isEditing) {
-      newArtsEn = articlesEn.map(a => (a.id === currentArticle.id || a.slug === currentArticle.slug) ? enObj : a);
-      newArtsFr = articlesFr.map(a => (a.id === currentArticle.id || a.slug === currentArticle.slug) ? frObj : a);
-    } else {
-      newArtsEn = [enObj, ...articlesEn];
-      newArtsFr = [frObj, ...articlesFr];
-    }
+    const newArtsEn = isEditing
+      ? articlesEn.map(a => (a.id === currentArticle.id || a.slug === currentArticle.slug) ? enObj : a)
+      : [enObj, ...articlesEn];
 
     const updated = {
       ...siteData,
-      articlesEn: newArtsEn,
-      articlesFr: newArtsFr
+      articlesEn: newArtsEn
     };
     setSiteData(updated);
     saveSiteData(updated);
@@ -166,20 +137,7 @@ export default function ArticleManagement() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-border-soft text-xs font-bold">
-            <button
-              onClick={() => setViewLang('en')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${viewLang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}`}
-            >
-              English 🇬🇧 ({articlesEn.length})
-            </button>
-            <button
-              onClick={() => setViewLang('fr')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${viewLang === 'fr' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}`}
-            >
-              Français 🇫🇷 ({articlesFr.length})
-            </button>
-          </div>
+          <span className="px-3 py-1.5 rounded-xl bg-slate-100 border border-border-soft text-xs font-bold text-slate-700">English Articles ({articlesEn.length})</span>
 
           <button
             onClick={handleOpenAddModal}
@@ -306,9 +264,9 @@ export default function ArticleManagement() {
             </div>
 
             <form onSubmit={handleSaveArticleModal} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Article Title (English 🇬🇧) *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Article Title (English) *</label>
                   <input 
                     type="text" 
                     required
@@ -317,18 +275,8 @@ export default function ArticleManagement() {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-bold"
                   />
                 </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Article Title (Français 🇫🇷) *</label>
-                  <input 
-                    type="text" 
-                    required
-                    value={currentArticle.titleFr}
-                    onChange={(e) => setCurrentArticle({ ...currentArticle, titleFr: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-bold"
-                  />
-                </div>
               </div>
+
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -365,9 +313,9 @@ export default function ArticleManagement() {
               </div>
 
               {/* Summaries */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Summary (English 🇬🇧)</label>
+                  <label className="block font-bold text-slate-700 mb-1">Summary (English)</label>
                   <textarea 
                     rows={3}
                     value={currentArticle.summaryEn}
@@ -375,34 +323,16 @@ export default function ArticleManagement() {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-slate-900 resize-none leading-relaxed"
                   />
                 </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Summary (Français 🇫🇷)</label>
-                  <textarea 
-                    rows={3}
-                    value={currentArticle.summaryFr}
-                    onChange={(e) => setCurrentArticle({ ...currentArticle, summaryFr: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-slate-900 resize-none leading-relaxed"
-                  />
-                </div>
               </div>
 
               {/* Full Content Body */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Structured Content (English 🇬🇧)</label>
+                  <label className="block font-bold text-slate-700 mb-1">Structured Content (English)</label>
                   <textarea 
                     rows={8}
                     value={currentArticle.contentEn}
                     onChange={(e) => setCurrentArticle({ ...currentArticle, contentEn: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-slate-900 font-mono text-[11px] leading-relaxed"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Structured Content (Français 🇫🇷)</label>
-                  <textarea 
-                    rows={8}
-                    value={currentArticle.contentFr}
-                    onChange={(e) => setCurrentArticle({ ...currentArticle, contentFr: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft text-slate-900 font-mono text-[11px] leading-relaxed"
                   />
                 </div>

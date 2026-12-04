@@ -284,7 +284,7 @@ export default function AdminOverview({ leads, siteData, onNavigateTab, onSelect
               </div>
               <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50">
                 <span className="text-slate-600 font-medium">Multilingual Routing</span>
-                <span className="font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded text-[10px]">EN 🇬🇧 / FR 🇫🇷 Ready</span>
+                <span className="font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded text-[10px]">English Ready</span>
               </div>
             </div>
           </div>

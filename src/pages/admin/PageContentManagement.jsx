@@ -18,7 +18,7 @@ import { getSiteData, saveSiteData, uploadImageToServer, DEFAULT_PAGE_CONTENT } 
 
 export default function PageContentManagement() {
   const [siteData, setSiteData] = useState(() => getSiteData());
-  const [editLang, setEditLang] = useState('en'); // 'en' | 'fr'
+  const editLang = 'en';
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   const pageContent = siteData.pageContent || DEFAULT_PAGE_CONTENT;
@@ -52,29 +52,22 @@ export default function PageContentManagement() {
       pageContent: {
         hero: {
           badgeEn: formData.badgeEn,
-          badgeFr: formData.badgeFr,
           titleEn: formData.titleEn,
-          titleFr: formData.titleFr,
           subtitleEn: formData.subtitleEn,
-          subtitleFr: formData.subtitleFr,
           feature1En: formData.feature1En,
-          feature1Fr: formData.feature1Fr,
           feature2En: formData.feature2En,
-          feature2Fr: formData.feature2Fr,
           feature3En: formData.feature3En,
-          feature3Fr: formData.feature3Fr,
           feature4En: formData.feature4En,
-          feature4Fr: formData.feature4Fr,
           cleanroomImage: formData.cleanroomImage
         },
         contact: {
           email: formData.email,
           hoursEn: formData.hoursEn,
-          hoursFr: formData.hoursFr,
           responseRate: formData.responseRate
         }
       }
     };
+
 
     setSiteData(updated);
     saveSiteData(updated);
@@ -105,20 +98,7 @@ export default function PageContentManagement() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-border-soft text-xs font-bold">
-          <button
-            onClick={() => setEditLang('en')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${editLang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}`}
-          >
-            English Content 🇬🇧
-          </button>
-          <button
-            onClick={() => setEditLang('fr')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${editLang === 'fr' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}`}
-          >
-            Contenu Français 🇫🇷
-          </button>
-        </div>
+        <span className="px-3 py-1.5 rounded-xl bg-slate-100 border border-border-soft text-xs font-bold text-slate-700">English Content</span>
       </div>
 
       {savedSuccess && (
@@ -135,7 +115,7 @@ export default function PageContentManagement() {
           <div className="flex items-center justify-between pb-3 border-b border-border-soft">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-secondary" />
-              <span>Homepage Hero Banner ({editLang === 'en' ? 'English 🇬🇧' : 'Français 🇫🇷'})</span>
+              <span>Homepage Hero Banner (English)</span>
             </h3>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
               Above the Fold Area
@@ -147,11 +127,8 @@ export default function PageContentManagement() {
               <label className="block font-bold text-slate-700 mb-1">Top Badge Chip</label>
               <input 
                 type="text" 
-                value={editLang === 'en' ? formData.badgeEn : formData.badgeFr}
-                onChange={(e) => setFormData({ 
-                  ...formData, 
-                  [editLang === 'en' ? 'badgeEn' : 'badgeFr']: e.target.value 
-                })}
+                value={formData.badgeEn}
+                onChange={(e) => setFormData({ ...formData, badgeEn: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-medium"
               />
             </div>
@@ -160,11 +137,8 @@ export default function PageContentManagement() {
               <label className="block font-bold text-slate-700 mb-1">Hero Main Title (H1)</label>
               <input 
                 type="text" 
-                value={editLang === 'en' ? formData.titleEn : formData.titleFr}
-                onChange={(e) => setFormData({ 
-                  ...formData, 
-                  [editLang === 'en' ? 'titleEn' : 'titleFr']: e.target.value 
-                })}
+                value={formData.titleEn}
+                onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-bold text-sm"
               />
             </div>
@@ -173,11 +147,8 @@ export default function PageContentManagement() {
               <label className="block font-bold text-slate-700 mb-1">Hero Subtitle / Value Proposition</label>
               <textarea 
                 rows={3}
-                value={editLang === 'en' ? formData.subtitleEn : formData.subtitleFr}
-                onChange={(e) => setFormData({ 
-                  ...formData, 
-                  [editLang === 'en' ? 'subtitleEn' : 'subtitleFr']: e.target.value 
-                })}
+                value={formData.subtitleEn}
+                onChange={(e) => setFormData({ ...formData, subtitleEn: e.target.value })}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 leading-relaxed resize-none"
               />
             </div>
@@ -187,11 +158,9 @@ export default function PageContentManagement() {
                 <label className="block font-bold text-slate-700 mb-1">Feature Bullet 1</label>
                 <input 
                   type="text" 
-                  value={editLang === 'en' ? formData.feature1En : formData.feature1Fr}
-                  onChange={(e) => setFormData({ 
-                    ...formData, 
-                    [editLang === 'en' ? 'feature1En' : 'feature1Fr']: e.target.value 
-                  })}
+                value={formData.feature1En}
+                onChange={(e) => setFormData({ ...formData, feature1En: e.target.value })}
+
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-medium"
                 />
               </div>
@@ -200,11 +169,9 @@ export default function PageContentManagement() {
                 <label className="block font-bold text-slate-700 mb-1">Feature Bullet 2</label>
                 <input 
                   type="text" 
-                  value={editLang === 'en' ? formData.feature2En : formData.feature2Fr}
-                  onChange={(e) => setFormData({ 
-                    ...formData, 
-                    [editLang === 'en' ? 'feature2En' : 'feature2Fr']: e.target.value 
-                  })}
+                value={formData.feature2En}
+                onChange={(e) => setFormData({ ...formData, feature2En: e.target.value })}
+
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-medium"
                 />
               </div>
@@ -213,11 +180,9 @@ export default function PageContentManagement() {
                 <label className="block font-bold text-slate-700 mb-1">Feature Bullet 3</label>
                 <input 
                   type="text" 
-                  value={editLang === 'en' ? formData.feature3En : formData.feature3Fr}
-                  onChange={(e) => setFormData({ 
-                    ...formData, 
-                    [editLang === 'en' ? 'feature3En' : 'feature3Fr']: e.target.value 
-                  })}
+                value={formData.feature3En}
+                onChange={(e) => setFormData({ ...formData, feature3En: e.target.value })}
+
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-medium"
                 />
               </div>
@@ -226,11 +191,9 @@ export default function PageContentManagement() {
                 <label className="block font-bold text-slate-700 mb-1">Feature Bullet 4</label>
                 <input 
                   type="text" 
-                  value={editLang === 'en' ? formData.feature4En : formData.feature4Fr}
-                  onChange={(e) => setFormData({ 
-                    ...formData, 
-                    [editLang === 'en' ? 'feature4En' : 'feature4Fr']: e.target.value 
-                  })}
+                value={formData.feature4En}
+                onChange={(e) => setFormData({ ...formData, feature4En: e.target.value })}
+
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-medium"
                 />
               </div>
@@ -304,15 +267,6 @@ export default function PageContentManagement() {
               />
             </div>
 
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">Horaires (Français 🇫🇷)</label>
-              <input 
-                type="text" 
-                value={formData.hoursFr}
-                onChange={(e) => setFormData({ ...formData, hoursFr: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900"
-              />
-            </div>
           </div>
         </div>
 

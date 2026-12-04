@@ -33,7 +33,6 @@ export default function NavigationManagement() {
 
   const navigation = siteData.navigation || DEFAULT_NAVIGATION;
   const categoriesEn = siteData.categoriesEn || [];
-  const categoriesFr = siteData.categoriesFr || [];
 
   const handleSaveMenu = (updatedNav) => {
     const updated = {
@@ -45,11 +44,10 @@ export default function NavigationManagement() {
     triggerSuccess();
   };
 
-  const handleSaveCategories = (updatedCatsEn, updatedCatsFr) => {
+  const handleSaveCategories = (updatedCatsEn) => {
     const updated = {
       ...siteData,
-      categoriesEn: updatedCatsEn,
-      categoriesFr: updatedCatsFr
+      categoriesEn: updatedCatsEn
     };
     setSiteData(updated);
     saveSiteData(updated);
@@ -120,22 +118,14 @@ export default function NavigationManagement() {
     newCatsEn[index] = newCatsEn[targetIndex];
     newCatsEn[targetIndex] = tempEn;
 
-    const newCatsFr = [...categoriesFr];
-    if (newCatsFr.length > targetIndex) {
-      const tempFr = newCatsFr[index];
-      newCatsFr[index] = newCatsFr[targetIndex];
-      newCatsFr[targetIndex] = tempFr;
-    }
-
-    handleSaveCategories(newCatsEn, newCatsFr);
+    handleSaveCategories(newCatsEn);
   };
 
   // Delete Category
   const deleteCategory = (id) => {
     if (window.confirm('Are you sure you want to delete this category? Products in this category will remain in the catalog.')) {
       const newCatsEn = categoriesEn.filter(c => c.id !== id);
-      const newCatsFr = categoriesFr.filter(c => c.id !== id);
-      handleSaveCategories(newCatsEn, newCatsFr);
+      handleSaveCategories(newCatsEn);
     }
   };
 
@@ -186,7 +176,7 @@ export default function NavigationManagement() {
             </span>
             <button
               onClick={() => {
-                setEditingMenuItem({ labelEn: '', labelFr: '', path: '/', isVisible: true, hasMegaMenu: false });
+                setEditingMenuItem({ labelEn: '', path: '/', isVisible: true, hasMegaMenu: false });
                 setIsMenuModalOpen(true);
               }}
               className="px-4 py-2 rounded-xl bg-secondary hover:bg-secondary-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"
@@ -226,8 +216,6 @@ export default function NavigationManagement() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-900 text-sm">{item.labelEn}</span>
-                      <span className="text-slate-400">/</span>
-                      <span className="text-slate-600 text-sm font-medium">{item.labelFr || item.labelEn}</span>
                       {item.hasMegaMenu && (
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Mega Menu</span>
                       )}
@@ -286,7 +274,6 @@ export default function NavigationManagement() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {categoriesEn.map((cat, index) => {
-              const catFr = categoriesFr.find(c => c.id === cat.id) || {};
               return (
                 <div key={cat.id || index} className="bg-white p-6 rounded-3xl border border-border-soft shadow-xs space-y-4">
                   <div className="flex items-center justify-between">
@@ -383,18 +370,6 @@ export default function NavigationManagement() {
                   value={editingMenuItem.labelEn}
                   onChange={(e) => setEditingMenuItem({ ...editingMenuItem, labelEn: e.target.value })}
                   placeholder="e.g. Products / About Us"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">French Label (🇫🇷) *</label>
-                <input 
-                  type="text" 
-                  required
-                  value={editingMenuItem.labelFr}
-                  onChange={(e) => setEditingMenuItem({ ...editingMenuItem, labelFr: e.target.value })}
-                  placeholder="e.g. Produits / À Propos"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white text-slate-900 font-medium"
                 />
               </div>
