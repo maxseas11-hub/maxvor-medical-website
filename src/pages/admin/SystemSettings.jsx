@@ -177,7 +177,7 @@ export default function SystemSettings() {
                 <span className="text-secondary font-mono font-bold">sitemap.xml</span>
               </div>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                Contains 35 active URLs (21 products, 14 SEO articles, core routes).
+                Live sitemap is generated from active products, published articles, and core routes. Inspect the live file to confirm the current URL count.
               </p>
               <a
                 href="/sitemap.xml"
