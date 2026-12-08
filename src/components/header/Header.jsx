@@ -130,7 +130,7 @@ export default function Header({ onOpenRfq }) {
           {/* Brand Logo: MAXVOR Vector Logo */}
           <Link to="/" className="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
             <img 
-              src="/assets/logo/maxvor-logo-light.svg" 
+              src="/assets/logo/maxvor-logo-primary-brand-v3.png" 
               alt="MAXVOR" 
               className="h-8 sm:h-11 w-auto group-hover:scale-105 transition-transform"
             />

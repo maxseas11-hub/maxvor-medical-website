@@ -25,7 +25,7 @@ export default function Footer({ onOpenRfq }) {
           <div className="lg:col-span-2 space-y-4">
             <Link to="/" className="inline-block">
               <img 
-                src="/assets/logo/maxvor-logo-light.svg" 
+                src="/assets/logo/maxvor-logo-primary-brand-v3.png" 
                 alt="MAXVOR" 
                 className="h-11 w-auto"
               />
