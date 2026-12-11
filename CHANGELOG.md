@@ -27,6 +27,13 @@ All notable changes, product uploads, architectural refactorings, and SEO milest
 - Added 10 English SEO-focused blog articles with unique IDs and Slugs, preserving all existing article records and routes.
 - Product catalog data, product image assets, admin site data, and uploaded assets are unchanged; the deployment package continues to exclude dynamic API data and uploads.
 
+## [v2.6.3] - 2026-12-11
+### 🛡️ Deployment Protection and Admin Image Authority
+- Recorded the mandatory deployment preflight: read the server's latest dynamic data and `assets/uploads/` before any deployment; never overwrite backend-managed data or images with an older source version.
+- Confirmed that the latest admin-updated Endoscopy Systems & Instruments images remain server-authoritative and must not be replaced by static deployment packages.
+- Added the post-image-update cleanup rule: only after the user finishes a batch image update, inspect unreferenced upload files; back up or recycle them first, and never remove newly uploaded files with unconfirmed purpose.
+- Admin-uploaded product images do not need to be pushed to GitHub; GitHub stores source code and static project assets, while production dynamic data and uploads remain on the server.
+
 ---
 
 ## [v2.5.0] - 2026-11-24

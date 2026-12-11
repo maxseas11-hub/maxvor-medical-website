@@ -43,8 +43,8 @@
   - `Lucide React` 图标库
   - `React Router DOM v6` 客户端路由
 - **多语言架构 (i18n)**:
-  - 动态双语引擎：英语 (English) + 法语 (Français)，支持多语言上下文切换
-  - 核心数据集双向映射：`src/data/products.js` (EN) 与 `src/data/productsFr.js` (FR)；`categories.js` (EN) 与 `categoriesFr.js` (FR)；`articles.js` (EN) 与 `articlesFr.js` (FR)
+  - 当前公开站点保持英语单语言运行，不启用英文站内语言切换
+  - 未来新增法语等语言时，必须作为独立站点或独立语言路径运行，不与英文站共用同一 URL；语言站点拥有独立数据、SEO、Sitemap 与部署范围
 - **可视化 CMS 后台 (/admin)**:
   - 独立运维控制台，支持管理 RFQ 询盘线索、SEO 站点地图配置、导航菜单及产品/博客全生命周期。
   - **数据双向持久化机制**: 采用 `findStoredData()` 跨版本加载器 + `mergeProductsWithCode()` 深度合并算法，确保后台在线编辑（如添加多图画廊、修改参数）与代码层新增数据自动双向融合，杜绝覆盖丢失。
@@ -54,6 +54,9 @@
   - 配置 `public/web.config` 实现 SPA 路由重写规则（URL Rewrite），防止刷新页面 404。
   - **防强缓存协议**: `index.html` 与 `web.config` 内置 `Cache-Control: no-cache, no-store, must-revalidate`，确保前端代码迭代后访客浏览器即刻拉取最新 JS Hash，杜绝历史缓存残留。
   - **标准化生产部署流程**: 彻底弃用 `.bat` 批处理，统一采用【生产压缩包 + PowerShell 直拷命令】进行服务器更新，严格物理隔离并 100% 保护 `App_Data/site_data.json` 与 `assets/uploads/` 目录。
+  - **部署前置检查（强制）**：任何新会话涉及部署时，必须先读取服务器最新动态数据与 `assets/uploads/` 上传目录，以后台最新版本为权威；不得直接使用旧版本覆盖服务器数据或图片。
+  - **静态部署排除项（强制）**：部署包与复制范围必须排除 `api/site-data.json`、`App_Data/`（包括 `site_data.json`）和 `assets/uploads/`；后台手动修改的产品图片、画廊、排序、SEO、博客、导航与页面内容不得被旧源码覆盖。
+  - **图片更新后的清理规则**：用户完成一批产品图片更新后，再检查 `assets/uploads/` 中未被 `site_data.json` 任何字段引用的旧文件；先备份或移入回收站，不永久删除，也不清理刚上传但尚未确认用途的图片。
 
 ---
 
