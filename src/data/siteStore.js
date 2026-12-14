@@ -64,7 +64,7 @@ export const DEFAULT_NAVIGATION = [
         labelFr: 'FAQ (Foire Aux Questions)',
         descEn: 'Common questions on orders, specifications, sample requests & shipping',
         descFr: 'Questions fréquentes sur l’approvisionnement, MOQ, échantillons et logistique',
-        path: '/faq',
+        path: '/resources/faq',
         icon: 'HelpCircle'
       },
       {
@@ -84,7 +84,7 @@ export const DEFAULT_NAVIGATION = [
         descFr: 'Normes ISO 13485, Déclarations de Conformité CE et dossiers techniques',
         path: '/certifications',
         icon: 'ShieldCheck'
-      }
+      },
     ]
   },
   { id: 'nav-blog', labelEn: 'Blogs', labelFr: 'Blogs', path: '/blog', isVisible: true, hasMegaMenu: false },

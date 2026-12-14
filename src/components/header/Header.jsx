@@ -31,7 +31,7 @@ export default function Header({ onOpenRfq }) {
       desc: lang === 'fr' 
         ? 'Questions fréquentes sur l’approvisionnement, MOQ, échantillons et logistique' 
         : 'Common questions on orders, product specs, samples & shipping terms',
-      path: '/faq',
+      path: '/resources/faq',
       icon: HelpCircle,
       badge: lang === 'fr' ? 'Recommandé' : 'Popular'
     },
@@ -52,7 +52,7 @@ export default function Header({ onOpenRfq }) {
         : 'ISO 13485 compliance certificates, CE DoC dossiers and test reports',
       path: '/certifications',
       icon: ShieldCheck
-    }
+    },
   ];
 
   const navLinks = [

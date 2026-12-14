@@ -122,17 +122,17 @@ function AppContent() {
             path="/about" 
             element={<AboutPage onOpenRfq={handleOpenRfq} />} 
           />
-          <Route 
-            path="/faq" 
-            element={<FaqPage onOpenRfq={handleOpenRfq} />} 
+          <Route
+            path="/faq"
+            element={<Navigate to="/resources/faq" replace />}
           />
-          <Route 
-            path="/resources/faq" 
-            element={<FaqPage onOpenRfq={handleOpenRfq} />} 
+          <Route
+            path="/resources/faq"
+            element={<FaqPage onOpenRfq={handleOpenRfq} />}
           />
-          <Route 
-            path="/resources" 
-            element={<Navigate to="/faq" replace />} 
+          <Route
+            path="/resources"
+            element={<Navigate to="/resources/faq" replace />}
           />
           <Route 
             path="/oem" 
