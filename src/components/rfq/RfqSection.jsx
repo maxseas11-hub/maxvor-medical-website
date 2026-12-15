@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import SectionHeading from '../common/SectionHeading';
+import { saveWebsiteInquiry } from '../../data/adminInitialData';
 
 export default function RfqSection() {
   const { t, categories, lang } = useLanguage();
@@ -87,7 +88,27 @@ export default function RfqSection() {
       Specific_Requirements: formData.specRequirements || 'Standard catalog request'
     };
 
+    const leadRecord = {
+      id: newInquiryId,
+      createdAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      buyerName: formData.fullName,
+      companyName: formData.company || 'N/A',
+      email: formData.workEmail,
+      phone: formData.phone || 'N/A',
+      country: formData.country,
+      productName: formData.selectedCategories.join(', '),
+      category: formData.selectedCategories[0] || 'general',
+      quantity: formData.orderType,
+      requiredCertifications: formData.requiredCertifications.length > 0 ? formData.requiredCertifications.join(', ') : 'None Specified',
+      message: formData.specRequirements || 'Standard catalog request',
+      status: 'New',
+      priority: 'High',
+      notes: 'Submitted via Website RFQ Section',
+      source: 'website_form'
+    };
+
     try {
+      await saveWebsiteInquiry(leadRecord);
       const localRes = await fetch('/api/send-rfq.ashx', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

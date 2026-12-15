@@ -17,7 +17,13 @@ import {
   ExternalLink,
   ChevronDown
 } from 'lucide-react';
-import { exportLeadsToCsv, updateLeadStatus, deleteLead, addLead } from '../../data/adminInitialData';
+import {
+  exportLeadsToCsv,
+  saveWebsiteInquiry,
+  updateWebsiteInquiry,
+  deleteWebsiteInquiry,
+  formatInquiryDateTime
+} from '../../data/adminInitialData';
 
 export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadFromOverview }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,6 +44,7 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
     quantity: '1 Unit',
     requiredCertifications: 'ISO 13485, CE Directive',
     message: '',
+    receivedAt: '',
     priority: 'Medium'
   });
 
@@ -56,17 +63,20 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
-  const handleStatusChange = (leadId, newStatus) => {
-    const updated = updateLeadStatus(leadId, newStatus);
-    onRefreshLeads(updated);
+  const handleStatusChange = async (leadId, newStatus) => {
+    const current = leads.find(item => item.id === leadId);
+    if (!current) return;
+    const updatedRecord = await updateWebsiteInquiry({ ...current, status: newStatus });
+    onRefreshLeads(leads.map(item => item.id === leadId ? updatedRecord : item));
     if (selectedLead && selectedLead.id === leadId) {
-      setSelectedLead(prev => ({ ...prev, status: newStatus }));
+      setSelectedLead(updatedRecord);
     }
   };
 
-  const handleDelete = (leadId) => {
+  const handleDelete = async (leadId) => {
     if (window.confirm(`Are you sure you want to delete inquiry ${leadId}?`)) {
-      const updated = deleteLead(leadId);
+      await deleteWebsiteInquiry(leadId);
+      const updated = leads.filter(item => item.id !== leadId);
       onRefreshLeads(updated);
       if (selectedLead && selectedLead.id === leadId) {
         setSelectedLead(null);
@@ -79,14 +89,27 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
     const newId = 'RFQ-' + new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
     const newRecord = {
       id: newId,
-      createdAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      createdAt: newLeadForm.receivedAt
+        ? newLeadForm.receivedAt.replace('T', ' ')
+        : new Date().toISOString().replace('T', ' ').substring(0, 19),
       ...newLeadForm,
+      receivedAt: undefined,
       status: 'New',
-      notes: 'Manually logged inquiry lead'
+      notes: newLeadForm.receivedAt
+        ? 'Historical website form inquiry manually reconstructed from email notification.'
+        : 'Manually logged inquiry lead'
     };
 
-    const updated = addLead(newRecord);
-    onRefreshLeads(updated);
+    saveWebsiteInquiry({
+      ...newRecord,
+      source: newLeadForm.receivedAt ? 'legacy_website_form' : 'manual'
+    })
+      .then((savedRecord) => {
+        onRefreshLeads([savedRecord, ...leads]);
+      })
+      .catch((error) => {
+        console.error('Failed to save manual website inquiry', error);
+      });
     setIsAddModalOpen(false);
     setNewLeadForm({
       buyerName: '',
@@ -207,7 +230,7 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
                   >
                     <td className="py-4 px-4 font-mono text-[11px]">
                       <span className="font-bold text-slate-900 block">{item.id}</span>
-                      <span className="text-muted">{item.createdAt}</span>
+                      <span className="text-muted">{formatInquiryDateTime(item.createdAt, item.source)}</span>
                     </td>
                     <td className="py-4 px-4">
                       <span className="font-bold text-slate-900 block">{item.buyerName}</span>
@@ -327,7 +350,7 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
                 <p className="text-slate-700 leading-relaxed">{selectedLead.message}</p>
                 <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between text-[11px] text-teal-900 font-medium">
                   <span>Certifications Requested: <strong>{selectedLead.requiredCertifications}</strong></span>
-                  <span>Received: {selectedLead.createdAt}</span>
+                  <span>Received: {formatInquiryDateTime(selectedLead.createdAt, selectedLead.source)}</span>
                 </div>
               </div>
             </div>
@@ -455,9 +478,20 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
                   rows={3}
                   value={newLeadForm.message}
                   onChange={(e) => setNewLeadForm({ ...newLeadForm, message: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white resize-none"
-                  placeholder="Details of inquiry requirements..."
+                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white resize-none"
+                   placeholder="Details of inquiry requirements..."
+                 />
+               </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Original Received Date (optional)</label>
+                <input
+                  type="datetime-local"
+                  value={newLeadForm.receivedAt}
+                  onChange={(e) => setNewLeadForm({ ...newLeadForm, receivedAt: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
                 />
+                <p className="text-[11px] text-muted mt-1">Use this for historical website inquiries reconstructed from an email notification.</p>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-soft">

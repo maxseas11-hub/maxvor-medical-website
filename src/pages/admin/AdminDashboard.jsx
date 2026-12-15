@@ -29,7 +29,13 @@ import PageContentManagement from './PageContentManagement';
 import SeoManagement from './SeoManagement';
 import ArticleManagement from './ArticleManagement';
 import SystemSettings from './SystemSettings';
-import { checkAdminAuth, setAdminAuth, getStoredLeads } from '../../data/adminInitialData';
+import {
+  checkServerAdminAuth,
+  logoutAdmin,
+  setAdminAuth,
+  fetchWebsiteInquiries,
+  migrateLocalWebsiteInquiries
+} from '../../data/adminInitialData';
 import { getSiteData } from '../../data/siteStore';
 
 export default function AdminDashboard() {
@@ -41,9 +47,19 @@ export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    setIsAuthenticated(checkAdminAuth());
-    setLeads(getStoredLeads());
+    checkServerAdminAuth().then(setIsAuthenticated).catch(() => setIsAuthenticated(false));
     setSiteData(getSiteData());
+
+    fetchWebsiteInquiries()
+      .then(async (serverLeads) => {
+        await migrateLocalWebsiteInquiries(serverLeads);
+        return fetchWebsiteInquiries();
+      })
+      .then(setLeads)
+      .catch((error) => {
+        console.error('Failed to load website inquiries from server', error);
+        setLeads([]);
+      });
 
     const handleUpdate = (e) => {
       if (e.detail) setSiteData(e.detail);
@@ -52,7 +68,8 @@ export default function AdminDashboard() {
     return () => window.removeEventListener('maxvor_site_data_updated', handleUpdate);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try { await logoutAdmin(); } catch {}
     setAdminAuth(false);
     setIsAuthenticated(false);
   };
@@ -64,7 +81,13 @@ export default function AdminDashboard() {
   if (!isAuthenticated) {
     return <AdminLogin onLoginSuccess={() => {
       setIsAuthenticated(true);
-      setLeads(getStoredLeads());
+      fetchWebsiteInquiries()
+        .then(async (serverLeads) => {
+          await migrateLocalWebsiteInquiries(serverLeads);
+          return fetchWebsiteInquiries();
+        })
+        .then(setLeads)
+        .catch(() => setLeads([]));
       setSiteData(getSiteData());
     }} />;
   }

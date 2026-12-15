@@ -122,6 +122,138 @@ export function getStoredLeads() {
   }
 }
 
+const WEBSITE_INQUIRIES_ENDPOINT = '/api/website-inquiries.ashx';
+const ADMIN_AUTH_ENDPOINT = '/api/admin-auth.ashx';
+
+export function formatInquiryDateTime(value, source = 'website_form') {
+  if (!value) return '';
+  if (source === 'legacy_website_form' || source === 'manual') {
+    return String(value).replace('T', ' ');
+  }
+
+  let date;
+  const text = String(value);
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(text)) {
+    date = new Date(text.replace(' ', 'T') + 'Z');
+  } else {
+    date = new Date(text);
+  }
+  if (Number.isNaN(date.getTime())) return text.replace('T', ' ');
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  }).formatToParts(date).reduce((result, part) => {
+    result[part.type] = part.value;
+    return result;
+  }, {});
+
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+}
+
+async function adminAuthRequest(body) {
+  const response = await fetch(ADMIN_AUTH_ENDPOINT, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success === false) {
+    throw new Error(result.error || `Admin authentication request failed (${response.status})`);
+  }
+  return result;
+}
+
+export async function checkServerAdminAuth() {
+  const response = await fetch(ADMIN_AUTH_ENDPOINT, { credentials: 'include', cache: 'no-store' });
+  if (!response.ok) return false;
+  const result = await response.json().catch(() => ({}));
+  return result.authenticated === true;
+}
+
+export async function loginAdmin(password) {
+  return adminAuthRequest({ action: 'login', password });
+}
+
+export async function logoutAdmin() {
+  return adminAuthRequest({ action: 'logout' });
+}
+
+export async function changeAdminPassword(currentPassword, newPassword) {
+  return adminAuthRequest({ action: 'change-password', currentPassword, newPassword });
+}
+
+function isWebsiteInquiryRecord(record) {
+  return record && (record.source === 'website_form' || !record.source);
+}
+
+export async function fetchWebsiteInquiries() {
+  const response = await fetch(WEBSITE_INQUIRIES_ENDPOINT, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Website inquiries request failed (${response.status})`);
+  const records = await response.json();
+  return Array.isArray(records) ? records.filter(isWebsiteInquiryRecord) : [];
+}
+
+async function mutateWebsiteInquiry(method, record, endpoint = WEBSITE_INQUIRIES_ENDPOINT) {
+  const response = await fetch(endpoint, {
+    method,
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify(record)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success === false) {
+    throw new Error(result.error || `Website inquiry request failed (${response.status})`);
+  }
+  return result.record || record;
+}
+
+export async function saveWebsiteInquiry(record) {
+  return mutateWebsiteInquiry('POST', { ...record, source: record.source || 'website_form' });
+}
+
+export async function migrateLocalWebsiteInquiries(existingRecords = []) {
+  const existingIds = new Set(
+    existingRecords
+      .map(record => String(record?.id || '').toLowerCase())
+      .filter(Boolean)
+  );
+  const legacyRecords = getStoredLeads().filter(record =>
+    record &&
+    !existingIds.has(String(record.id || '').toLowerCase()) &&
+    (
+      record.source === 'website_form' ||
+      String(record.notes || '').toLowerCase().includes('submitted via website')
+    )
+  );
+
+  for (const record of legacyRecords) {
+    await saveWebsiteInquiry({
+      ...record,
+      source: 'legacy_website_form',
+      notes: `${record.notes || ''} Historical website form record migrated from browser storage.`.trim()
+    });
+  }
+
+  return legacyRecords;
+}
+
+export async function updateWebsiteInquiry(record) {
+  return mutateWebsiteInquiry('PUT', { ...record, source: record.source || 'website_form' });
+}
+
+export async function deleteWebsiteInquiry(id) {
+  const response = await fetch(`${WEBSITE_INQUIRIES_ENDPOINT}?id=${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success === false) {
+    throw new Error(result.error || `Website inquiry delete failed (${response.status})`);
+  }
+  return result;
+}
+
 export function saveLeads(leads) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));

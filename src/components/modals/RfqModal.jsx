@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Send, CheckCircle2, ShieldCheck, FileText, Building2, Mail, Phone, Globe, Loader2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { addLead } from '../../data/adminInitialData';
+import { saveWebsiteInquiry } from '../../data/adminInitialData';
 
 export default function RfqModal({ isOpen, onClose, initialProduct = null, initialCategory = null }) {
   const { t, categories, lang } = useLanguage();
@@ -90,9 +90,8 @@ export default function RfqModal({ isOpen, onClose, initialProduct = null, initi
       priority: 'High',
       notes: 'Submitted via Website RFQ Modal'
     };
-    addLead(leadRecord);
-
     try {
+      await saveWebsiteInquiry(leadRecord);
       const localRes = await fetch('/api/send-rfq.ashx', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

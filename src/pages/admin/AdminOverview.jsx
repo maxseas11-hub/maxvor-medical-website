@@ -16,7 +16,7 @@ import {
   Layers,
   ChevronRight
 } from 'lucide-react';
-import { exportLeadsToCsv } from '../../data/adminInitialData';
+import { exportLeadsToCsv, formatInquiryDateTime } from '../../data/adminInitialData';
 import { getSiteData } from '../../data/siteStore';
 
 export default function AdminOverview({ leads, siteData, onNavigateTab, onSelectLead }) {
@@ -197,7 +197,7 @@ export default function AdminOverview({ leads, siteData, onNavigateTab, onSelect
                   <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3.5 px-2 font-mono text-[11px]">
                       <span className="font-bold text-slate-900 block">{item.id}</span>
-                      <span className="text-muted">{item.createdAt.split(' ')[0]}</span>
+                      <span className="text-muted">{formatInquiryDateTime(item.createdAt, item.source).split(' ')[0]}</span>
                     </td>
                     <td className="py-3.5 px-2">
                       <span className="font-bold text-slate-900 block">{item.buyerName}</span>

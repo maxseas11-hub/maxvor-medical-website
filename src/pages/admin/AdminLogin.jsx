@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Lock, User, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { setAdminAuth } from '../../data/adminInitialData';
+import { loginAdmin, setAdminAuth } from '../../data/adminInitialData';
 
 export default function AdminLogin({ onLoginSuccess }) {
   const [username, setUsername] = useState('admin@maxvor.com');
@@ -9,21 +9,20 @@ export default function AdminLogin({ onLoginSuccess }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    setTimeout(() => {
-      // Default credentials: admin@maxvor.com / maxvor2026 or admin
-      if (password === 'maxvor2026' || password === 'admin' || password === 'maxvor') {
-        setAdminAuth(true, remember);
-        onLoginSuccess();
-      } else {
-        setError('Invalid password. Please enter the authorized administrator key (e.g., maxvor2026).');
-      }
+    try {
+      await loginAdmin(password);
+      setAdminAuth(true, remember);
+      onLoginSuccess();
+    } catch (err) {
+      setError(err.message || 'Invalid administrator password.');
+    } finally {
       setLoading(false);
-    }, 400);
+    }
   };
 
   return (
@@ -83,7 +82,7 @@ export default function AdminLogin({ onLoginSuccess }) {
                 <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
                   Access Key / Password
                 </label>
-                <span className="text-[11px] text-slate-400">Default: <code className="text-secondary font-mono">maxvor2026</code></span>
+                <span className="text-[11px] text-slate-400">Server-managed administrator password</span>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">

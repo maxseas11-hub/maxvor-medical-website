@@ -19,8 +19,14 @@ public class SendRfqHandler : IHttpHandler {
             return;
         }
 
-        string smtpUser = "sales@maxvor.com";
-        string smtpPass = "fou6mJfCLRBSQ61B";
+        string smtpUser = Environment.GetEnvironmentVariable("MAXVOR_SMTP_USER");
+        string smtpPass = Environment.GetEnvironmentVariable("MAXVOR_SMTP_PASSWORD");
+
+        if (string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPass)) {
+            context.Response.StatusCode = 500;
+            context.Response.Write("{\"success\":false,\"error\":\"Mailer is not configured on the server\"}");
+            return;
+        }
 
         if (context.Request.HttpMethod == "GET") {
             context.Response.Write("{\"status\":\"active\",\"message\":\"MAXVOR SMTP Mailer is Active and Ready!\"}");

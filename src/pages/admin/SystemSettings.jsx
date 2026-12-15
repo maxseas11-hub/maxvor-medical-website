@@ -14,7 +14,11 @@ import {
   Save,
   Database
 } from 'lucide-react';
-import { getStoredLeads, saveLeads } from '../../data/adminInitialData';
+import {
+  getStoredLeads,
+  saveLeads,
+  changeAdminPassword
+} from '../../data/adminInitialData';
 import { getSiteData, saveSiteData } from '../../data/siteStore';
 
 export default function SystemSettings() {
@@ -22,11 +26,46 @@ export default function SystemSettings() {
   const [brandName, setBrandName] = useState('MAXVOR');
   const [smtpStatus, setSmtpStatus] = useState('Active');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordMessage, setPasswordMessage] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordLoading, setPasswordLoading] = useState(false);
 
   const handleSaveSettings = (e) => {
     e.preventDefault();
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setPasswordMessage('');
+    setPasswordError('');
+
+    if (newPassword.length < 10) {
+      setPasswordError('New password must contain at least 10 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+
+    setPasswordLoading(true);
+    try {
+      await changeAdminPassword(currentPassword, newPassword);
+      setPasswordMessage('Password changed successfully. Please sign in again.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setTimeout(() => window.location.reload(), 900);
+    } catch (error) {
+      setPasswordError(error.message || 'Password change failed.');
+    } finally {
+      setPasswordLoading(false);
+    }
   };
 
   const handleBackupJson = () => {
@@ -103,6 +142,33 @@ export default function SystemSettings() {
 
       {/* Grid of Settings Cards */}
       <div className="space-y-6 text-xs">
+        <form onSubmit={handleChangePassword} className="bg-white p-6 rounded-3xl border border-border-soft shadow-xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border-soft">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-secondary" />
+              <span>Administrator Password</span>
+            </h3>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+              Server-managed
+            </span>
+          </div>
+
+          {passwordMessage && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">{passwordMessage}</div>}
+          {passwordError && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 font-bold">{passwordError}</div>}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Current password" className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white" />
+            <input type="password" required minLength={10} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password (10+ characters)" className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white" />
+            <input type="password" required minLength={10} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm new password" className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white" />
+          </div>
+
+          <div className="flex justify-end">
+            <button type="submit" disabled={passwordLoading} className="px-5 py-2.5 rounded-xl bg-secondary hover:bg-secondary-hover text-white font-bold flex items-center gap-2 shadow-sm disabled:opacity-60">
+              <Lock className="w-4 h-4" />
+              <span>{passwordLoading ? 'Changing...' : 'Change Password'}</span>
+            </button>
+          </div>
+        </form>
         
         {/* Email & RFQ Gateway */}
         <form onSubmit={handleSaveSettings} className="bg-white p-6 rounded-3xl border border-border-soft shadow-xs space-y-4">
