@@ -75,7 +75,7 @@ export default function Header({ onOpenRfq }) {
     { 
       id: 'nav-resources', 
       label: lang === 'fr' ? 'Ressources' : 'Resources', 
-      path: '/faq', 
+      path: '/resources/faq',
       hasDropdown: true 
     },
     { 
@@ -226,7 +226,7 @@ export default function Header({ onOpenRfq }) {
                     onMouseLeave={() => setResourcesDropdownOpen(false)}
                   >
                     <Link
-                      to="/faq"
+                      to="/resources/faq"
                       className={`px-2.5 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1 transition-colors ${
                         isResourcesActive() || resourcesDropdownOpen
                           ? 'text-secondary bg-secondary-light/40' 

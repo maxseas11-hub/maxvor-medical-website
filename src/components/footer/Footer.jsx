@@ -103,7 +103,7 @@ export default function Footer({ onOpenRfq }) {
                 </Link>
               </li>
               <li>
-                <Link to="/faq" className="hover:text-secondary transition-colors">
+                <Link to="/resources/faq" className="hover:text-secondary transition-colors">
                   {lang === 'fr' ? 'Foire Aux Questions (FAQ)' : 'Frequently Asked Questions (FAQ)'}
                 </Link>
               </li>

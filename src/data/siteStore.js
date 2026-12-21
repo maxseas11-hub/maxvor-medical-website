@@ -54,7 +54,7 @@ export const DEFAULT_NAVIGATION = [
     id: 'nav-resources', 
     labelEn: 'Resources', 
     labelFr: 'Ressources', 
-    path: '/faq', 
+    path: '/resources/faq',
     isVisible: true, 
     hasDropdown: true,
     dropdownItems: [
@@ -159,7 +159,7 @@ export const DEFAULT_SEO_SETTINGS = {
       keywordsFr: 'SOP clinique échographie, manuel POCUS, guide achats médicaux, application bandage cohésif, études de cas cliniques'
     },
     faq: {
-      name: 'FAQ & Resources (/faq)',
+      name: 'FAQ & Resources (/resources/faq)',
       titleEn: 'Frequently Asked Questions (FAQ) | Product Sourcing | MAXVOR',
       titleFr: 'Foire Aux Questions (FAQ) | Approvisionnement Médical | MAXVOR',
       descEn: 'Find clear answers regarding MAXVOR multi-category medical supplies, MOQs, sample orders, ISO 13485 compliance, and international shipping.',
@@ -233,14 +233,14 @@ function normalizeProducts(list) {
 function normalizeNavigation(list) {
   if (!Array.isArray(list) || list.length === 0) return DEFAULT_NAVIGATION;
   let nav = [...list];
-  const hasResources = nav.some(item => item.id === 'nav-resources' || item.path === '/faq' || item.path === '/resources');
+  const hasResources = nav.some(item => item.id === 'nav-resources' || item.path === '/resources/faq' || item.path === '/resources' || item.path === '/faq');
   
   if (!hasResources) {
     const resourcesItem = DEFAULT_NAVIGATION.find(item => item.id === 'nav-resources') || {
       id: 'nav-resources',
       labelEn: 'Resources',
       labelFr: 'Ressources',
-      path: '/faq',
+      path: '/resources/faq',
       isVisible: true,
       hasDropdown: true
     };
@@ -257,12 +257,23 @@ function normalizeNavigation(list) {
     }
   }
 
-  // Ensure Blogs is renamed from Clinical Articles if any old label exists
+  // Normalize the canonical Resources URL even when the server still has legacy /faq data
   return nav.map(item => {
-    if (item.path === '/blog' || item.id === 'nav-blog') {
-      return { ...item, labelEn: 'Blogs', labelFr: 'Blogs' };
+    const normalized = {
+      ...item,
+      path: item.id === 'nav-resources' || item.path === '/faq' ? '/resources/faq' : item.path,
+      dropdownItems: Array.isArray(item.dropdownItems)
+        ? item.dropdownItems.map(dropdownItem => (
+            dropdownItem.id === 'dropdown-faq' || dropdownItem.path === '/faq'
+              ? { ...dropdownItem, path: '/resources/faq' }
+              : dropdownItem
+          ))
+        : item.dropdownItems
+    };
+    if (normalized.path === '/blog' || normalized.id === 'nav-blog') {
+      return { ...normalized, labelEn: 'Blogs', labelFr: 'Blogs' };
     }
-    return item;
+    return normalized;
   });
 }
 
@@ -651,7 +662,7 @@ export function generateSitemapXml(siteData = null) {
   const staticUrls = [
     { loc: `${domain}/`, priority: '1.0', changefreq: 'daily' },
     { loc: `${domain}/products`, priority: '0.9', changefreq: 'daily' },
-    { loc: `${domain}/faq`, priority: '0.85', changefreq: 'weekly' },
+    { loc: `${domain}/resources/faq`, priority: '0.85', changefreq: 'weekly' },
     { loc: `${domain}/blog`, priority: '0.9', changefreq: 'daily' },
     { loc: `${domain}/certifications`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${domain}/about`, priority: '0.7', changefreq: 'monthly' },
@@ -696,7 +707,7 @@ Disallow: /admin
 Disallow: /api/
 Allow: /
 Allow: /products
-Allow: /faq
+Allow: /resources/faq
 Allow: /blog
 Allow: /certifications
 Allow: /about

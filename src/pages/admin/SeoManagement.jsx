@@ -102,7 +102,7 @@ export default function SeoManagement() {
       keywordsFr: seo.pages?.contact?.keywordsFr || ''
     },
     faq: { 
-      name: 'FAQ & Resources (/faq)', 
+      name: 'FAQ & Resources (/resources/faq)',
       titleEn: seo.pages?.faq?.titleEn || 'Frequently Asked Questions (FAQ) | Product Sourcing | MAXVOR', 
       titleFr: seo.pages?.faq?.titleFr || 'Foire Aux Questions (FAQ) | Approvisionnement Médical | MAXVOR', 
       descEn: seo.pages?.faq?.descEn || 'Find clear answers regarding MAXVOR multi-category medical supplies, MOQs, sample orders, ISO 13485 compliance, and international shipping.', 
