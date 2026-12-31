@@ -160,13 +160,13 @@ export default function Footer({ onOpenRfq }) {
       </div>
 
       {/* Bottom Legal & Copyright Bar */}
-      <div className="bg-canvas border-t border-border-soft py-6">
+      <div className="bg-canvas border-t border-border-soft pt-6 pb-24 md:pb-6">
         <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-14 xl:px-20 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
           <div>
             <p>{t('footerCopyright')}</p>
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center">
             <Link to="/certifications" className="hover:text-primary transition-colors">
               {lang === 'fr' ? 'Conformité & Normes' : 'Compliance & Standards'}
             </Link>
@@ -175,6 +175,12 @@ export default function Footer({ onOpenRfq }) {
             </Link>
             <Link to="/contact" className="hover:text-primary transition-colors">
               {lang === 'fr' ? 'Support Client' : 'Customer Support'}
+            </Link>
+            <Link to="/privacy-policy" className="hover:text-primary transition-colors">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-primary transition-colors">
+              Terms of Use
             </Link>
             <Link to="/admin" className="text-slate-400 hover:text-secondary font-mono text-[11px] transition-colors">
               Admin Portal

@@ -12,6 +12,7 @@ import FaqPage from './pages/FaqPage';
 import BlogPage from './pages/BlogPage';
 import BlogDetailPage from './pages/BlogDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
+import { PrivacyPolicyPage, TermsPage } from './pages/LegalPages';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import RfqModal from './components/modals/RfqModal';
 import CertModal from './components/modals/CertModal';
@@ -161,6 +162,14 @@ function AppContent() {
           <Route 
             path="/news/:articleId" 
             element={<BlogDetailPage onOpenRfq={handleOpenRfq} />} 
+          />
+          <Route
+            path="/privacy-policy"
+            element={<PrivacyPolicyPage />}
+          />
+          <Route
+            path="/terms"
+            element={<TermsPage />}
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

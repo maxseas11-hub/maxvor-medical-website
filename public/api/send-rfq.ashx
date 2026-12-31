@@ -46,10 +46,12 @@ public class SendRfqHandler : IHttpHandler {
             string buyerPhone = GetJsonVal(json, "Buyer_Phone");
             string companyName = GetJsonVal(json, "Company_Name");
             string country = GetJsonVal(json, "Country");
-            string volume = GetJsonVal(json, "Estimated_Volume");
-            string categories = GetJsonVal(json, "Interested_Categories");
+            string productName = GetJsonVal(json, "Product_Name");
+            string quantity = GetJsonVal(json, "Quantity");
+            if (string.IsNullOrWhiteSpace(quantity)) quantity = GetJsonVal(json, "Estimated_Volume");
+            string categories = GetJsonVal(json, "Products_of_Interest");
+            if (string.IsNullOrWhiteSpace(categories)) categories = GetJsonVal(json, "Interested_Categories");
             string certs = GetJsonVal(json, "Required_Certifications");
-            string oem = GetJsonVal(json, "Custom_OEM_Requested");
             string specs = GetJsonVal(json, "Specific_Requirements");
             string inquiryId = GetJsonVal(json, "Inquiry_ID");
             if (string.IsNullOrEmpty(inquiryId)) inquiryId = "RFQ-" + DateTime.Now.ToString("yyyyMMdd-HHmm");
@@ -62,16 +64,19 @@ public class SendRfqHandler : IHttpHandler {
             body.Append("</div>");
             body.Append("<div style='padding:24px;background:#f8fafc;'>");
             body.Append("<table style='width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.05);'>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;width:35%;'>Buyer Name</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-weight:bold;'>" + buyerName + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Buyer Email</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0284c7;font-weight:bold;'><a href='mailto:" + buyerEmail + "'>" + buyerEmail + "</a></td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Phone / WhatsApp</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;'>" + (string.IsNullOrEmpty(buyerPhone) ? "N/A" : buyerPhone) + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Company Name</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;'>" + (string.IsNullOrEmpty(companyName) ? "N/A" : companyName) + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Country / Region</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;'>" + (string.IsNullOrEmpty(country) ? "N/A" : country) + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Estimated Volume</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;'>" + (string.IsNullOrEmpty(volume) ? "N/A" : volume) + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Target Categories</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;'>" + (string.IsNullOrEmpty(categories) ? "N/A" : categories) + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Required Certifications</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0d9488;font-weight:bold;'>" + (string.IsNullOrEmpty(certs) ? "None Specified" : certs) + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Custom OEM Requested</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;'>" + (string.IsNullOrEmpty(oem) ? "No" : oem) + "</td></tr>");
-            body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;'>Specifications / Notes</td><td style='padding:12px 16px;color:#0f172a;'>" + (string.IsNullOrEmpty(specs) ? "Standard catalog request" : specs) + "</td></tr>");
+            AppendRow(body, "Buyer Name", Encode(buyerName));
+            if (!string.IsNullOrWhiteSpace(buyerEmail)) {
+                string encodedEmail = Encode(buyerEmail);
+                AppendRow(body, "Buyer Email", "<a style='color:#0284c7;font-weight:bold;' href='mailto:" + encodedEmail + "'>" + encodedEmail + "</a>");
+            }
+            if (!string.IsNullOrWhiteSpace(buyerPhone)) AppendRow(body, "WhatsApp / Phone", Encode(buyerPhone));
+            if (!string.IsNullOrWhiteSpace(companyName)) AppendRow(body, "Company", Encode(companyName));
+            if (!string.IsNullOrWhiteSpace(country)) AppendRow(body, "Country / Region", Encode(country));
+            if (!string.IsNullOrWhiteSpace(quantity)) AppendRow(body, "Quantity", Encode(quantity));
+            if (!string.IsNullOrWhiteSpace(productName)) AppendRow(body, "Product", Encode(productName));
+            if (!string.IsNullOrWhiteSpace(categories)) AppendRow(body, "Products of Interest", Encode(categories));
+            if (!string.IsNullOrWhiteSpace(certs)) AppendRow(body, "Required Certifications", Encode(certs));
+            if (!string.IsNullOrWhiteSpace(specs)) AppendRow(body, "Inquiry Details", EncodeMultiline(specs));
             body.Append("</table>");
             body.Append("<div style='margin-top:24px;text-align:center;'>");
             body.Append("<a href='mailto:" + buyerEmail + "?subject=Re: [MAXVOR Quotation] " + inquiryId + "' style='display:inline-block;background:#0d9488;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:bold;font-size:15px;'>✉️ 一键直接回复给买家 (" + buyerName + ": " + buyerEmail + ")</a>");
@@ -108,6 +113,21 @@ public class SendRfqHandler : IHttpHandler {
             context.Response.StatusCode = 500;
             context.Response.Write("{\"success\":false,\"error\":\"" + ex.Message.Replace("\"", "'") + "\"}");
         }
+    }
+
+    private static string Encode(string value) {
+        return HttpUtility.HtmlEncode(value ?? "");
+    }
+
+    private static string EncodeMultiline(string value) {
+        return Encode(value)
+            .Replace("\\r\\n", "<br/>")
+            .Replace("\\n", "<br/>")
+            .Replace("\\r", "<br/>");
+    }
+
+    private static void AppendRow(StringBuilder body, string label, string htmlValue) {
+        body.Append("<tr><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#475569;width:35%;'>" + label + "</td><td style='padding:12px 16px;border-bottom:1px solid #e2e8f0;color:#0f172a;'>" + htmlValue + "</td></tr>");
     }
 
     private void SendDirectSmtpSsl(string host, int port, string user, string pass, string senderDisplayName, string buyerName, string buyerEmail, string recipient, string subject, string htmlBody) {

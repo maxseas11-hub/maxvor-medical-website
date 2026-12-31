@@ -667,6 +667,8 @@ export function generateSitemapXml(siteData = null) {
     { loc: `${domain}/certifications`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${domain}/about`, priority: '0.7', changefreq: 'monthly' },
     { loc: `${domain}/contact`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${domain}/privacy-policy`, priority: '0.3', changefreq: 'yearly' },
+    { loc: `${domain}/terms`, priority: '0.3', changefreq: 'yearly' },
   ];
 
   const productUrls = (data.productsEn || [])

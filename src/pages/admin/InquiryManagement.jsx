@@ -24,29 +24,37 @@ import {
   deleteWebsiteInquiry,
   formatInquiryDateTime
 } from '../../data/adminInitialData';
+import { useLanguage } from '../../i18n/LanguageContext';
+import {
+  CERTIFICATION_OPTIONS,
+  COUNTRY_OPTIONS,
+  OTHER_PRODUCT_ID
+} from '../../data/rfqFormConfig';
+
+const EMPTY_MANUAL_LEAD_FORM = {
+  buyerName: '',
+  email: '',
+  phone: '',
+  companyName: '',
+  country: '',
+  quantity: '',
+  certifications: [],
+  productIds: [],
+  otherProducts: '',
+  message: '',
+  receivedAt: ''
+};
 
 export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadFromOverview }) {
+  const { categories = [] } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [selectedLead, setSelectedLead] = useState(selectedLeadFromOverview || null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // New Lead Form state
-  const [newLeadForm, setNewLeadForm] = useState({
-    buyerName: '',
-    companyName: '',
-    email: '',
-    phone: '',
-    country: '',
-    productName: '',
-    category: 'point-of-care-ultrasound',
-    quantity: '1 Unit',
-    requiredCertifications: 'ISO 13485, CE Directive',
-    message: '',
-    receivedAt: '',
-    priority: 'Medium'
-  });
+  // Manual lead form state
+  const [newLeadForm, setNewLeadForm] = useState({ ...EMPTY_MANUAL_LEAD_FORM });
 
   const filteredLeads = leads.filter(item => {
     const matchesSearch = 
@@ -84,26 +92,60 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
     }
   };
 
+  const toggleManualListValue = (field, value) => {
+    setNewLeadForm((prev) => {
+      const list = prev[field] || [];
+      return {
+        ...prev,
+        [field]: list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
+      };
+    });
+  };
+
   const handleCreateManualLead = (e) => {
     e.preventDefault();
     const newId = 'RFQ-' + new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
+    const receivedAt = newLeadForm.receivedAt.trim();
+    const otherText = newLeadForm.otherProducts.trim();
+
+    const productNames = newLeadForm.productIds.map((id) => {
+      if (id === OTHER_PRODUCT_ID) {
+        return otherText ? `Others: ${otherText}` : 'Others';
+      }
+      const category = categories.find((item) => item.id === id);
+      return category?.name || id;
+    });
+
     const newRecord = {
       id: newId,
-      createdAt: newLeadForm.receivedAt
-        ? newLeadForm.receivedAt.replace('T', ' ')
+      createdAt: receivedAt
+        ? receivedAt.replace('T', ' ')
         : new Date().toISOString().replace('T', ' ').substring(0, 19),
-      ...newLeadForm,
-      receivedAt: undefined,
+      buyerName: newLeadForm.buyerName.trim(),
+      email: newLeadForm.email.trim(),
+      phone: newLeadForm.phone.trim(),
+      message: newLeadForm.message.trim(),
       status: 'New',
-      notes: newLeadForm.receivedAt
+      notes: receivedAt
         ? 'Historical website form inquiry manually reconstructed from email notification.'
-        : 'Manually logged inquiry lead'
+        : 'Manually logged inquiry lead',
+      source: receivedAt ? 'legacy_website_form' : 'manual'
     };
 
-    saveWebsiteInquiry({
-      ...newRecord,
-      source: newLeadForm.receivedAt ? 'legacy_website_form' : 'manual'
-    })
+    const companyName = newLeadForm.companyName.trim();
+    const country = newLeadForm.country.trim();
+    const quantity = newLeadForm.quantity.trim();
+
+    if (companyName) newRecord.companyName = companyName;
+    if (country) newRecord.country = country;
+    if (quantity) newRecord.quantity = quantity;
+    if (productNames.length) newRecord.productName = productNames.join(', ');
+    if (newLeadForm.productIds.length) newRecord.category = newLeadForm.productIds[0];
+    if (newLeadForm.certifications.length) {
+      newRecord.requiredCertifications = newLeadForm.certifications.join(', ');
+    }
+
+    saveWebsiteInquiry(newRecord)
       .then((savedRecord) => {
         onRefreshLeads([savedRecord, ...leads]);
       })
@@ -111,19 +153,7 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
         console.error('Failed to save manual website inquiry', error);
       });
     setIsAddModalOpen(false);
-    setNewLeadForm({
-      buyerName: '',
-      companyName: '',
-      email: '',
-      phone: '',
-      country: '',
-      productName: '',
-      category: 'point-of-care-ultrasound',
-      quantity: '1 Unit',
-      requiredCertifications: 'ISO 13485, CE Directive',
-      message: '',
-      priority: 'Medium'
-    });
+    setNewLeadForm({ ...EMPTY_MANUAL_LEAD_FORM });
   };
 
   return (
@@ -234,15 +264,17 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
                     </td>
                     <td className="py-4 px-4">
                       <span className="font-bold text-slate-900 block">{item.buyerName}</span>
-                      <span className="text-muted block">{item.companyName}</span>
+                      {item.companyName && <span className="text-muted block">{item.companyName}</span>}
                       <span className="text-secondary font-mono text-[11px] block">{item.email}</span>
                     </td>
                     <td className="py-4 px-4 font-medium text-slate-700">
                       {item.country}
                     </td>
                     <td className="py-4 px-4 max-w-[240px]">
-                      <span className="font-semibold text-slate-900 block truncate">{item.productName}</span>
-                      <span className="text-muted text-[11px] block">Requested: <strong className="text-slate-800">{item.quantity}</strong></span>
+                      {item.productName && <span className="font-semibold text-slate-900 block truncate">{item.productName}</span>}
+                      {item.quantity && (
+                        <span className="text-muted text-[11px] block">Quantity: <strong className="text-slate-800">{item.quantity}</strong></span>
+                      )}
                     </td>
                     <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
                       <select
@@ -314,43 +346,61 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-muted block">Buyer Full Name</span>
-                <span className="font-bold text-slate-900 text-sm">{selectedLead.buyerName}</span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-muted block">Organization / Hospital</span>
-                <span className="font-bold text-slate-900 text-sm">{selectedLead.companyName}</span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-muted block">Email Address</span>
-                <a href={`mailto:${selectedLead.email}`} className="font-bold text-secondary text-sm hover:underline flex items-center gap-1">
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>{selectedLead.email}</span>
-                </a>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-muted block">Phone / WhatsApp</span>
-                <span className="font-bold text-slate-900 text-sm">{selectedLead.phone || 'N/A'}</span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-muted block">Country / Destination</span>
-                <span className="font-bold text-slate-900 text-sm">{selectedLead.country}</span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
-                <span className="text-muted block">Target Quantity</span>
-                <span className="font-bold text-slate-900 text-sm">{selectedLead.quantity}</span>
-              </div>
+              {selectedLead.buyerName && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
+                  <span className="text-muted block">Buyer Full Name</span>
+                  <span className="font-bold text-slate-900 text-sm">{selectedLead.buyerName}</span>
+                </div>
+              )}
+              {selectedLead.email && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
+                  <span className="text-muted block">Email Address</span>
+                  <a href={`mailto:${selectedLead.email}`} className="font-bold text-secondary text-sm hover:underline flex items-center gap-1">
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>{selectedLead.email}</span>
+                  </a>
+                </div>
+              )}
+              {selectedLead.companyName && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
+                  <span className="text-muted block">Organization / Hospital</span>
+                  <span className="font-bold text-slate-900 text-sm">{selectedLead.companyName}</span>
+                </div>
+              )}
+              {selectedLead.phone && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
+                  <span className="text-muted block">WhatsApp / Phone</span>
+                  <span className="font-bold text-slate-900 text-sm">{selectedLead.phone}</span>
+                </div>
+              )}
+              {selectedLead.country && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
+                  <span className="text-muted block">Country / Region</span>
+                  <span className="font-bold text-slate-900 text-sm">{selectedLead.country}</span>
+                </div>
+              )}
+              {selectedLead.quantity && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 space-y-1">
+                  <span className="text-muted block">Quantity</span>
+                  <span className="font-bold text-slate-900 text-sm">{selectedLead.quantity}</span>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block">Target Product & Requirements</span>
+              <span className="text-xs font-bold text-slate-900 uppercase tracking-wider block">Products of Interest & Inquiry Details</span>
               <div className="p-4 rounded-2xl bg-teal-50/50 border border-teal-100 text-xs text-slate-800 space-y-2">
-                <p className="font-bold text-sm text-teal-950">{selectedLead.productName}</p>
-                <p className="text-slate-700 leading-relaxed">{selectedLead.message}</p>
-                <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between text-[11px] text-teal-900 font-medium">
-                  <span>Certifications Requested: <strong>{selectedLead.requiredCertifications}</strong></span>
-                  <span>Received: {formatInquiryDateTime(selectedLead.createdAt, selectedLead.source)}</span>
+                {selectedLead.productName && (
+                  <p className="font-bold text-sm text-teal-950">{selectedLead.productName}</p>
+                )}
+                {selectedLead.message && (
+                  <p className="text-slate-700 leading-relaxed whitespace-pre-line">{selectedLead.message}</p>
+                )}
+                <div className="pt-2 border-t border-teal-200/60 flex items-center justify-between gap-3 text-[11px] text-teal-900 font-medium">
+                  {selectedLead.requiredCertifications && (
+                    <span>Required Certifications: <strong>{selectedLead.requiredCertifications}</strong></span>
+                  )}
+                  <span className="ml-auto">Received: {formatInquiryDateTime(selectedLead.createdAt, selectedLead.source)}</span>
                 </div>
               </div>
             </div>
@@ -386,11 +436,12 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
 
       {/* Log Manual RFQ Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-border-soft space-y-5">
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-border-soft space-y-5 my-6 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-border-soft">
               <h3 className="text-lg font-bold text-slate-900">Log Manual Buyer Inquiry</h3>
               <button 
+                type="button"
                 onClick={() => setIsAddModalOpen(false)}
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-400"
               >
@@ -399,89 +450,176 @@ export default function InquiryManagement({ leads, onRefreshLeads, selectedLeadF
             </div>
 
             <form onSubmit={handleCreateManualLead} className="space-y-3.5 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Buyer Name *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Name *</label>
                   <input 
                     type="text" 
                     required 
                     value={newLeadForm.buyerName}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, buyerName: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
-                    placeholder="e.g. Dr. Samuel Nkosi"
+                    placeholder="Enter your full name"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Organization</label>
+                  <label className="block font-bold text-slate-700 mb-1">Email *</label>
+                  <input
+                    type="email"
+                    required
+                    value={newLeadForm.email}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, email: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
+                    placeholder="Enter your email address"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">WhatsApp or phone *</label>
+                  <input
+                    type="tel"
+                    required
+                    value={newLeadForm.phone}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, phone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
+                    placeholder="Enter your WhatsApp number or phone"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Company</label>
                   <input 
                     type="text" 
                     value={newLeadForm.companyName}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, companyName: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
-                    placeholder="e.g. Nairobi Hospital Network"
+                    placeholder="Company, hospital, clinic or organization"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Email Address *</label>
-                  <input 
-                    type="email" 
-                    required
-                    value={newLeadForm.email}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
-                    placeholder="buyer@domain.com"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Country *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Country</label>
                   <input 
                     type="text" 
-                    required
+                    list="manual-rfq-country-options"
                     value={newLeadForm.country}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, country: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
-                    placeholder="e.g. Kenya / Rwanda"
+                    placeholder="Select your country or region"
                   />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Target Product *</label>
-                  <input 
-                    type="text" 
-                    required
-                    value={newLeadForm.productName}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, productName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
-                    placeholder="e.g. Ultrasound Probe C30C"
-                  />
+                  <datalist id="manual-rfq-country-options">
+                    {COUNTRY_OPTIONS.map((country) => (
+                      <option key={country} value={country} />
+                    ))}
+                  </datalist>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Estimated Quantity</label>
+                  <label className="block font-bold text-slate-700 mb-1">Quantity</label>
                   <input 
                     type="text" 
                     value={newLeadForm.quantity}
                     onChange={(e) => setNewLeadForm({ ...newLeadForm, quantity: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
-                    placeholder="e.g. 5 Units / 20 Cartons"
+                    placeholder="e.g. 500 rolls, 2 units"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Inquiry Message / Notes</label>
+                <span className="block font-bold text-slate-700 mb-1.5">Required Certifications</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {CERTIFICATION_OPTIONS.map((cert) => {
+                    const checked = newLeadForm.certifications.includes(cert);
+                    return (
+                      <label
+                        key={cert}
+                        className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer transition-colors ${
+                          checked
+                            ? 'bg-secondary/10 border-secondary text-secondary'
+                            : 'bg-slate-50 border-border-soft text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleManualListValue('certifications', cert)}
+                          className="h-3.5 w-3.5 rounded border-border text-secondary focus:ring-secondary"
+                        />
+                        <span className="font-semibold">{cert}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <span className="block font-bold text-slate-700 mb-1.5">Products of Interest</span>
+                <div className="flex flex-col gap-2">
+                  {categories.map((cat) => {
+                    const checked = newLeadForm.productIds.includes(cat.id);
+                    return (
+                      <label
+                        key={cat.id}
+                        className={`flex items-start gap-2.5 px-3 py-2 rounded-xl border cursor-pointer transition-colors ${
+                          checked
+                            ? 'bg-secondary/10 border-secondary text-secondary'
+                            : 'bg-slate-50 border-border-soft text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleManualListValue('productIds', cat.id)}
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-border text-secondary focus:ring-secondary"
+                        />
+                        <span className="leading-snug font-semibold">{cat.shortName || cat.name}</span>
+                      </label>
+                    );
+                  })}
+
+                  <label
+                    className={`flex items-start gap-2.5 px-3 py-2 rounded-xl border cursor-pointer transition-colors ${
+                      newLeadForm.productIds.includes(OTHER_PRODUCT_ID)
+                        ? 'bg-secondary/10 border-secondary text-secondary'
+                        : 'bg-slate-50 border-border-soft text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={newLeadForm.productIds.includes(OTHER_PRODUCT_ID)}
+                      onChange={() => toggleManualListValue('productIds', OTHER_PRODUCT_ID)}
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-border text-secondary focus:ring-secondary"
+                    />
+                    <span className="leading-snug font-semibold">Others</span>
+                  </label>
+
+                  {newLeadForm.productIds.includes(OTHER_PRODUCT_ID) && (
+                    <input
+                      type="text"
+                      value={newLeadForm.otherProducts}
+                      onChange={(e) => setNewLeadForm({ ...newLeadForm, otherProducts: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white"
+                      placeholder="Please specify the other product or model"
+                      aria-label="Specify other product"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Inquiry Details *</label>
                 <textarea 
-                  rows={3}
+                  rows={4}
+                  required
                   value={newLeadForm.message}
                   onChange={(e) => setNewLeadForm({ ...newLeadForm, message: e.target.value })}
-                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white resize-none"
-                   placeholder="Details of inquiry requirements..."
-                 />
-               </div>
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-border-soft focus:outline-none focus:bg-white resize-y"
+                  placeholder="Please tell us about the products you are interested in, including models, specifications, quantities or any questions you may have."
+                />
+              </div>
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">Original Received Date (optional)</label>

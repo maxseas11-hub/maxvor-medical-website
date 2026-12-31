@@ -186,7 +186,7 @@ export async function changeAdminPassword(currentPassword, newPassword) {
 }
 
 function isWebsiteInquiryRecord(record) {
-  return record && (record.source === 'website_form' || !record.source);
+  return Boolean(record && (!record.source || ['website_form', 'legacy_website_form', 'manual'].includes(record.source)));
 }
 
 export async function fetchWebsiteInquiries() {

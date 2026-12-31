@@ -28,3 +28,11 @@ public/assets/images/endoscopy_raw/
 # Editor directories
 .vscode/
 .idea/
+
+# Local preview / design scratch artifacts (not part of the website source)
+.buyer-execution-hooks/
+browser-results/
+logo-deploy-v4/
+media-output/
+outputs/
+maxvor-rfq-modal-*.png
